@@ -17,7 +17,7 @@ export default async function BlogPage() {
   return (
     <main className={styles.page}>
       <nav className={styles.nav} aria-label="Blog navigation">
-        <Link className={styles.link} href="/">Portfolio</Link>
+        <Link className={styles.backButton} href="/">&#8592; Back to portfolio</Link>
         <Link className={styles.link} href="/#projects">Projects</Link>
       </nav>
       <p className={styles.kicker}>Notes from Dhruv Shah</p>

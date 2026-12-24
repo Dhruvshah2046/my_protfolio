@@ -1,5 +1,4 @@
 import "./globals.css";
-import CustomCursor from "@/components/CustomCursor";
 
 const siteUrl = "https://dhruvdevelop.vercel.app";
 const siteTitle = "Dhruv Shah | Full-Stack Developer & Creative Technologist";
@@ -157,7 +156,6 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
-        <CustomCursor />
         {children}
       </body>
     </html>

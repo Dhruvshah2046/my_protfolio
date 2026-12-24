@@ -14,7 +14,7 @@ export default function Footer() {
         gap: "16px",
       }}
     >
-      <a href="/blog" style={{ color: "#c4a4ff", textDecoration: "underline" }}>Developer Blog</a>
+      <a href="/blog" style={{ color: "#83e6d6", textDecoration: "underline" }}>Developer Blog</a>
       <span
         style={{
           fontFamily: "'JetBrains Mono', monospace",

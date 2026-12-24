@@ -40,7 +40,7 @@ export default async function ArticlePage({ params }) {
       <article className={styles.article}>
         <nav className={styles.nav} aria-label="Article navigation">
           <Link className={styles.link} href="/">Portfolio</Link>
-          <Link className={styles.link} href="/blog">All articles</Link>
+          <Link className={styles.backButton} href="/blog">&#8592; Back to blog</Link>
         </nav>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <p className={styles.kicker}>{article.topic}</p>

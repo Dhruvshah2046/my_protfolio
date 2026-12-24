@@ -27,8 +27,8 @@ export default function Hero() {
         <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, opacity: 0.1 }}>
           <defs>
             <pattern id="tri" width="120" height="120" patternUnits="userSpaceOnUse">
-              <path d="M 0 120 L 60 0 L 120 120 Z" fill="none" stroke="rgba(112,0,255,0.4)" strokeWidth="0.5" />
-              <path d="M 60 0 L 120 120 L 180 0 Z" fill="none" stroke="rgba(112,0,255,0.3)" strokeWidth="0.4" />
+              <path d="M 0 120 L 60 0 L 120 120 Z" fill="none" stroke="rgba(20,184,166,0.4)" strokeWidth="0.5" />
+              <path d="M 60 0 L 120 120 L 180 0 Z" fill="none" stroke="rgba(20,184,166,0.3)" strokeWidth="0.4" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#tri)" />
@@ -37,7 +37,7 @@ export default function Hero() {
           position: "absolute",
           top: "40%", left: "55%",
           width: "600px", height: "500px",
-          background: "radial-gradient(ellipse, rgba(112,0,255,0.08) 0%, transparent 70%)",
+          background: "radial-gradient(ellipse, rgba(20,184,166,0.08) 0%, transparent 70%)",
           transform: "translate(-50%,-50%)",
         }} />
       </div>
@@ -45,17 +45,17 @@ export default function Hero() {
       {/* Left rail — desktop only */}
       <div className="scroll-indicator section-rail" style={{
         position: "absolute", left: "24px", top: 0, bottom: 0, width: "1px",
-        background: "linear-gradient(transparent 0%, rgba(112,0,255,0.3) 30%, rgba(112,0,255,0.3) 70%, transparent 100%)",
+        background: "linear-gradient(transparent 0%, rgba(20,184,166,0.3) 30%, rgba(20,184,166,0.3) 70%, transparent 100%)",
         pointerEvents: "none",
       }} />
       <div className="scroll-indicator section-rail" style={{
         position: "absolute", left: "17px", top: "50%",
         width: "15px", height: "15px",
-        border: "1px solid rgba(112,0,255,0.6)",
+        border: "1px solid rgba(20,184,166,0.6)",
         borderRadius: "50%",
         transform: "translateY(-50%)",
       }}>
-        <div style={{ position: "absolute", inset: "3px", background: "#7000FF", borderRadius: "50%", boxShadow: "0 0 10px rgba(112,0,255,0.8)" }} />
+        <div style={{ position: "absolute", inset: "3px", background: "#087f78", borderRadius: "50%", boxShadow: "0 0 10px rgba(20,184,166,0.8)" }} />
       </div>
 
       {/* SCROLL text — desktop only */}
@@ -68,7 +68,7 @@ export default function Hero() {
         fontSize: "9px",
         letterSpacing: "0.3em",
         textTransform: "uppercase",
-        color: "#7000FF",
+        color: "#14b8a6",
         opacity: 0.7,
       }}>
         SCROLL
@@ -76,14 +76,14 @@ export default function Hero() {
       <div className="scroll-indicator" style={{
         position: "absolute", left: "18px", bottom: "130px",
         width: "18px", height: "28px",
-        border: "1.5px solid rgba(112,0,255,0.5)",
+        border: "1.5px solid rgba(20,184,166,0.5)",
         borderRadius: "9px",
         display: "flex",
         justifyContent: "center",
         paddingTop: "5px",
       }}>
         <motion.div
-          style={{ width: "2px", height: "6px", borderRadius: "1px", background: "#7000FF" }}
+          style={{ width: "2px", height: "6px", borderRadius: "1px", background: "#087f78" }}
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -101,7 +101,7 @@ export default function Hero() {
           alignItems: "center",
           gap: "8px",
         }}>
-          Start <span style={{ color: "#7000FF", fontWeight: 700 }}>/&gt;</span>
+          Start <span style={{ color: "#14b8a6", fontWeight: 700 }}>/&gt;</span>
         </motion.div>
 
         <motion.h1 {...fadeUp(0.1)} style={{
@@ -114,7 +114,7 @@ export default function Hero() {
           margin: 0,
         }}>
           Hi, my name is{" "}
-          <span style={{ color: "#7000FF" }}>Dhruv Shah</span>
+          <span style={{ color: "#14b8a6" }}>Dhruv Shah</span>
         </motion.h1>
 
         <motion.h1 {...fadeUp(0.2)} style={{
@@ -132,13 +132,13 @@ export default function Hero() {
             fontFamily: "'Newsreader', serif",
             fontStyle: "italic",
             fontWeight: 400,
-            color: "#7c5dbbee",
+            color: "#55c6b6ee",
             fontSize: "0.9em",
           }}>
             design
           </span>
           {" "}and develop{" "}
-          <span style={{ color: "#7000FF", fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>
+          <span style={{ color: "#14b8a6", fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>
             <ScrambleText text={verbs[idx]} />
           </span>
         </motion.h1>

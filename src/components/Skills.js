@@ -46,7 +46,7 @@ export default function Skills() {
       }} />
       <div className="section-rail" style={{
         position: "absolute", left: "20px", top: "120px", width: "9px", height: "9px",
-        background: "#7000FF", borderRadius: "50%", boxShadow: "0 0 16px #7000FF",
+        background: "#087f78", borderRadius: "50%", boxShadow: "0 0 16px #14b8a6",
       }} />
 
       <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
@@ -57,7 +57,7 @@ export default function Skills() {
           style={{
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "10px", letterSpacing: "0.25em",
-            textTransform: "uppercase", color: "#7000FF", marginBottom: "24px",
+            textTransform: "uppercase", color: "#14b8a6", marginBottom: "24px",
           }}
         >
           Stack /&gt;
@@ -105,7 +105,7 @@ export default function Skills() {
                 fontSize: "12px",
                 letterSpacing: "0.3em",
                 textTransform: "uppercase",
-                color: "#7000FF",
+                color: "#14b8a6",
                 marginBottom: "32px",
               }}>
                 {cat}

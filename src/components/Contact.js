@@ -86,7 +86,7 @@ function InlineInput({ placeholder, value, onChange, type = "text", maxLength = 
         boxSizing: "border-box",
         transition: "border-color 0.3s ease",
       }}
-      onFocus={(e) => (e.currentTarget.style.borderColor = "#7000FF")}
+      onFocus={(e) => (e.currentTarget.style.borderColor = "#14b8a6")}
       onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)")}
     />
   );
@@ -150,7 +150,7 @@ export default function Contact() {
       }} />
       <div className="section-rail" style={{
         position: "absolute", left: "20px", top: "140px", width: "9px", height: "9px",
-        background: "#7000FF", borderRadius: "50%", boxShadow: "0 0 16px #7000FF",
+        background: "#087f78", borderRadius: "50%", boxShadow: "0 0 16px #14b8a6",
       }} />
 
       <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
@@ -162,7 +162,7 @@ export default function Contact() {
           style={{
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "10px", letterSpacing: "0.25em",
-            textTransform: "uppercase", color: "#7000FF", marginBottom: "60px",
+            textTransform: "uppercase", color: "#14b8a6", marginBottom: "60px",
           }}
         >
           Contact /&gt;
@@ -214,14 +214,14 @@ export default function Contact() {
                       letterSpacing: "0.2em",
                       textTransform: "uppercase",
                       color: "white",
-                      background: canNext ? "#7000FF" : "rgba(255,255,255,0.06)",
+                      background: canNext ? "#14b8a6" : "rgba(255,255,255,0.06)",
                       border: "none",
                       padding: "14px 32px",
                       borderRadius: "100px",
                       cursor: canNext && !isSubmitting ? "pointer" : "not-allowed",
                       opacity: canNext && !isSubmitting ? 1 : 0.5,
                       transition: "background 0.3s ease, opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease",
-                      boxShadow: canNext && !isSubmitting ? "0 12px 35px -8px rgba(112,0,255,0.55)" : "none",
+                      boxShadow: canNext && !isSubmitting ? "0 12px 35px -8px rgba(20,184,166,0.55)" : "none",
                     }}
                     onMouseEnter={(e) => canNext && !isSubmitting && (e.currentTarget.style.transform = "translateY(-2px)")}
                     onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
@@ -249,7 +249,7 @@ export default function Contact() {
                   fontStyle: "italic",
                   fontWeight: 300,
                   fontSize: "clamp(60px, 10vw, 120px)",
-                  color: "#7000FF",
+                  color: "#14b8a6",
                   letterSpacing: "-0.03em",
                   lineHeight: 0.95,
                   marginBottom: "32px",
@@ -299,7 +299,7 @@ export default function Contact() {
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.color = "white";
-                    e.currentTarget.style.borderBottomColor = "#7000FF";
+                    e.currentTarget.style.borderBottomColor = "#14b8a6";
                     e.currentTarget.style.paddingLeft = "8px";
                   }}
                   onMouseLeave={(e) => {

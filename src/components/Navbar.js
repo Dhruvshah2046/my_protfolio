@@ -55,7 +55,7 @@ export default function Navbar() {
         }}
       >
         <span style={{ color: "rgba(255,255,255,0.35)", fontWeight: 300 }}>&lt;</span>
-        <span style={{ color: "#7000FF" }}>DHRUV</span>
+        <span style={{ color: "#14b8a6" }}>DHRUV</span>
         <span style={{ color: "rgba(255,255,255,0.35)", fontWeight: 300 }}>/&gt;</span>
       </a>
 
@@ -76,7 +76,7 @@ export default function Navbar() {
             onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.5)")}
           >
             {label}{" "}
-            <span style={{ color: "#7000FF", fontWeight: 700 }}>/&gt;</span>
+            <span style={{ color: "#14b8a6", fontWeight: 700 }}>/&gt;</span>
           </a>
         ))}
       </div>
@@ -88,8 +88,8 @@ export default function Navbar() {
         style={{
           fontFamily: "'JetBrains Mono', monospace",
           fontSize: "11px",
-          color: "#7000FF",
-          border: "1px solid rgba(112,0,255,0.4)",
+          color: "#14b8a6",
+          border: "1px solid rgba(20,184,166,0.4)",
           padding: "8px 16px",
           borderRadius: "100px",
           letterSpacing: "0.05em",

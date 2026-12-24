@@ -18,13 +18,13 @@ function BriefRenderer({ sections }) {
             fontSize: "10px",
             letterSpacing: "0.18em",
             textTransform: "uppercase",
-            color: "#7000FF",
+            color: "#14b8a6",
             marginBottom: "10px",
             display: "flex",
             alignItems: "center",
             gap: "8px",
           }}>
-            <span style={{ color: "rgba(112,0,255,0.5)", fontSize: "9px" }}>▸</span>
+            <span style={{ color: "rgba(20,184,166,0.5)", fontSize: "9px" }}>▸</span>
             {section.title}
           </div>
           <p style={{
@@ -176,7 +176,7 @@ function ProjectCard({ project, index, onSelect }) {
             <span style={{
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: "10px",
-              color: isHovered ? "#7000FF" : "rgba(255,255,255,0.2)",
+              color: isHovered ? "#14b8a6" : "rgba(255,255,255,0.2)",
               letterSpacing: "0.1em",
               transition: "color 0.3s ease",
               flexShrink: 0, marginLeft: "12px",
@@ -185,7 +185,7 @@ function ProjectCard({ project, index, onSelect }) {
             </span>
           </div>
           {project.slug && (
-            <Link href={`/projects/${project.slug}`} style={{ color: "#c4a4ff", fontSize: "14px", display: "inline-block", marginTop: "10px", textDecoration: "underline" }}>
+            <Link href={`/projects/${project.slug}`} style={{ color: "#83e6d6", fontSize: "14px", display: "inline-block", marginTop: "10px", textDecoration: "underline" }}>
               Read {project.title.replace(/\n/g, " ")} case study
             </Link>
           )}
@@ -195,7 +195,7 @@ function ProjectCard({ project, index, onSelect }) {
             style={{ transformOrigin: "left" }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div style={{ height: "1px", background: "rgba(112,0,255,0.4)", marginTop: "10px" }} />
+            <div style={{ height: "1px", background: "rgba(20,184,166,0.4)", marginTop: "10px" }} />
           </motion.div>
         </div>
       </div>
@@ -266,7 +266,7 @@ function ProjectModal({ project, onClose }) {
             padding: "16px 24px",
             background: "rgba(10,10,10,0.8)",
             backdropFilter: "blur(10px)",
-            border: "1px solid rgba(112,0,255,0.4)",
+            border: "1px solid rgba(20,184,166,0.4)",
             borderRadius: "100px",
             color: "white",
             fontFamily: "'Space Grotesk', sans-serif",
@@ -279,8 +279,8 @@ function ProjectModal({ project, onClose }) {
             boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
             transition: "all 0.3s ease",
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.05)"; e.currentTarget.style.borderColor = "#7000FF"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.borderColor = "rgba(112,0,255,0.4)"; }}
+          onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.05)"; e.currentTarget.style.borderColor = "#14b8a6"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.borderColor = "rgba(20,184,166,0.4)"; }}
         >
           {showInfo ? <X size={18} /> : "Project Info"}
           {!showInfo && <span style={{ opacity: 0.6 }}>ℹ</span>}
@@ -313,7 +313,7 @@ function ProjectModal({ project, onClose }) {
           <div style={{
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: "10px", letterSpacing: "0.2em",
-            color: "#7000FF", textTransform: "uppercase",
+            color: "#14b8a6", textTransform: "uppercase",
           }}>
             Project {project.num}
           </div>
@@ -350,7 +350,7 @@ function ProjectModal({ project, onClose }) {
               target="_blank"
               rel="noopener noreferrer"
               style={{ textDecoration: "none", color: "inherit", transition: "color 0.2s" }}
-              onMouseEnter={(e) => e.currentTarget.style.color = "#7000FF"}
+              onMouseEnter={(e) => e.currentTarget.style.color = "#14b8a6"}
               onMouseLeave={(e) => e.currentTarget.style.color = "inherit"}
             >
               {project.title}
@@ -368,7 +368,7 @@ function ProjectModal({ project, onClose }) {
                   alignItems: "center",
                   gap: "10px",
                   padding: "14px 28px",
-                  background: "#7000FF",
+                  background: "#087f78",
                   border: "none",
                   borderRadius: "100px",
                   fontFamily: "'Space Grotesk', sans-serif",
@@ -377,15 +377,15 @@ function ProjectModal({ project, onClose }) {
                   color: "white",
                   textDecoration: "none",
                   transition: "all 0.3s cubic-bezier(0.23, 1, 0.32, 1)",
-                  boxShadow: "0 10px 25px rgba(112,0,255,0.4)",
+                  boxShadow: "0 10px 25px rgba(20,184,166,0.4)",
                 }}
                 onMouseEnter={(e) => { 
                   e.currentTarget.style.transform = "translateY(-2px)";
-                  e.currentTarget.style.boxShadow = "0 15px 35px rgba(112,0,255,0.5)";
+                  e.currentTarget.style.boxShadow = "0 15px 35px rgba(20,184,166,0.5)";
                 }}
                 onMouseLeave={(e) => { 
                   e.currentTarget.style.transform = "translateY(0)";
-                  e.currentTarget.style.boxShadow = "0 10px 25px rgba(112,0,255,0.4)";
+                  e.currentTarget.style.boxShadow = "0 10px 25px rgba(20,184,166,0.4)";
                 }}
               >
                 {project.demoUrl.endsWith(".pdf") ? "Open Document" : "Visit Live Site"}
@@ -394,7 +394,7 @@ function ProjectModal({ project, onClose }) {
             </div>
           )}
 
-          <div style={{ height: "1px", background: "rgba(112,0,255,0.15)", margin: "0 0 32px" }} />
+          <div style={{ height: "1px", background: "rgba(20,184,166,0.15)", margin: "0 0 32px" }} />
 
           <BriefRenderer sections={project.briefSections} />
 
@@ -411,8 +411,8 @@ function ProjectModal({ project, onClose }) {
               {project.tech.map(t => (
                 <div key={t} style={{
                   padding: "6px 14px",
-                  background: "rgba(112,0,255,0.1)",
-                  border: "1px solid rgba(112,0,255,0.3)",
+                  background: "rgba(20,184,166,0.1)",
+                  border: "1px solid rgba(20,184,166,0.3)",
                   borderRadius: "100px",
                   fontFamily: "'Space Grotesk', sans-serif",
                   fontSize: "13px", color: "rgba(255,255,255,0.8)",
@@ -465,16 +465,16 @@ export default function Projects() {
 
   return (
     <section id="projects" style={{ position: "relative", padding: "140px 0 200px", overflow: "hidden", backgroundColor: "#0a0a0a" }}>
-      <div className="section-rail" style={{ position: "absolute", left: "24px", top: 0, bottom: 0, width: "1px", background: "linear-gradient(transparent, rgba(112,0,255,0.2) 15%, rgba(112,0,255,0.2) 85%, transparent)", pointerEvents: "none" }} />
+      <div className="section-rail" style={{ position: "absolute", left: "24px", top: 0, bottom: 0, width: "1px", background: "linear-gradient(transparent, rgba(20,184,166,0.2) 15%, rgba(20,184,166,0.2) 85%, transparent)", pointerEvents: "none" }} />
       <motion.div
         className="section-rail"
         initial={{ scale: 0, opacity: 0 }}
         whileInView={{ scale: 1, opacity: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6, ease: "backOut" }}
-        style={{ position: "absolute", left: "17px", top: "140px", width: "15px", height: "15px", border: "1px solid rgba(112,0,255,0.6)", borderRadius: "50%", zIndex: 5 }}
+        style={{ position: "absolute", left: "17px", top: "140px", width: "15px", height: "15px", border: "1px solid rgba(20,184,166,0.6)", borderRadius: "50%", zIndex: 5 }}
       >
-        <div style={{ position: "absolute", inset: "4px", background: "#7000FF", borderRadius: "50%", boxShadow: "0 0 15px rgba(112,0,255,1)" }} />
+        <div style={{ position: "absolute", inset: "4px", background: "#087f78", borderRadius: "50%", boxShadow: "0 0 15px rgba(20,184,166,1)" }} />
       </motion.div>
 
       <div className="section-inner" style={{ maxWidth: "1280px", margin: "0 auto" }}>
@@ -483,7 +483,7 @@ export default function Projects() {
           viewport={{ once: true }} transition={{ duration: 0.6 }}
           style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", letterSpacing: "0.15em", color: "rgba(255,255,255,0.4)", marginBottom: "24px", display: "flex", alignItems: "center", gap: "8px" }}
         >
-          Work <span style={{ color: "#7000FF", fontWeight: 700 }}>/&gt;</span>
+          Work <span style={{ color: "#14b8a6", fontWeight: 700 }}>/&gt;</span>
         </motion.div>
 
         <motion.h2

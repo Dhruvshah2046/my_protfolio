@@ -49,10 +49,10 @@ export default async function ProjectPage({ params }) {
     <main style={{ maxWidth: 850, margin: "0 auto", padding: "64px 24px 100px", color: "#eee", lineHeight: 1.7 }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" style={{ marginBottom: 40 }}>
-        <Link href="/#projects" style={{ color: "#c4a4ff", textDecoration: "underline" }}>Portfolio projects</Link>
+        <Link href="/#projects" style={{ color: "#83e6d6", textDecoration: "underline" }}>Portfolio projects</Link>
       </nav>
       <article>
-        <p style={{ color: "#c4a4ff" }}>Project case study</p>
+        <p style={{ color: "#83e6d6" }}>Project case study</p>
         <h1 style={{ fontSize: "clamp(36px, 7vw, 72px)", lineHeight: 1.1, margin: "16px 0" }}>{title}</h1>
         <p style={{ color: "#bbb" }}>By <Link href="/" style={{ textDecoration: "underline" }}>Dhruv Shah</Link></p>
         <img src={project.img} alt={`${title} project cover`} style={{ width: "100%", maxHeight: 460, objectFit: "contain", margin: "24px 0", background: "#141418" }} />
@@ -63,14 +63,14 @@ export default async function ProjectPage({ params }) {
             <p style={{ color: "#ccc" }}>{section.body}</p>
           </section>
         ))}
-        {project.demoUrl && <p style={{ marginTop: 32 }}><a href={project.demoUrl} style={{ color: "#c4a4ff", textDecoration: "underline" }}>View {title} project</a></p>}
+        {project.demoUrl && <p style={{ marginTop: 32 }}><a href={project.demoUrl} style={{ color: "#83e6d6", textDecoration: "underline" }}>View {title} project</a></p>}
       </article>
-      {relatedArticles.length > 0 && <section style={{ marginTop: 36 }}><h2>Related articles</h2><ul>{relatedArticles.map((article) => <li key={article.slug}><Link href={`/blog/${article.slug}`} style={{ color: "#c4a4ff", textDecoration: "underline" }}>{article.title}</Link></li>)}</ul></section>}
+      {relatedArticles.length > 0 && <section style={{ marginTop: 36 }}><h2>Related articles</h2><ul>{relatedArticles.map((article) => <li key={article.slug}><Link href={`/blog/${article.slug}`} style={{ color: "#83e6d6", textDecoration: "underline" }}>{article.title}</Link></li>)}</ul></section>}
       <nav aria-label="More projects" style={{ marginTop: 56 }}>
         <h2>More projects</h2>
         <ul>
           {projects.filter((item) => item.slug !== slug).map((item) => (
-            <li key={item.slug}><Link href={`/projects/${item.slug}`} style={{ color: "#c4a4ff", textDecoration: "underline" }}>{item.title.replace(/\n/g, " ")}</Link></li>
+            <li key={item.slug}><Link href={`/projects/${item.slug}`} style={{ color: "#83e6d6", textDecoration: "underline" }}>{item.title.replace(/\n/g, " ")}</Link></li>
           ))}
         </ul>
       </nav>

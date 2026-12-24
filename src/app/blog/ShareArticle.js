@@ -20,7 +20,7 @@ export default function ShareArticle({ url, title }) {
       <button type="button" className={styles.pill} onClick={copyLink}>Copy link</button>
       <a className={styles.pill} href={linkedIn} target="_blank" rel="noopener noreferrer">Share on LinkedIn</a>
       <a className={styles.pill} href={email}>Share by email</a>
-      <span role="status" style={{ color: "#c4a4ff", fontSize: 14 }}>{status}</span>
+      <span role="status" style={{ color: "#83e6d6", fontSize: 14 }}>{status}</span>
     </div>
   );
 }

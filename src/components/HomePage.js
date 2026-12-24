@@ -30,7 +30,7 @@ function SectionLabel({ label }) {
       }}
     >
       {label}
-      <span style={{ color: "#7000FF", fontWeight: 700 }}>/&gt;</span>
+      <span style={{ color: "#14b8a6", fontWeight: 700 }}>/&gt;</span>
     </motion.div>
   );
 }
@@ -115,7 +115,7 @@ export default function HomePage({ blogSection }) {
           className="section-rail"
           style={{
             position: "absolute", left: "24px", top: 0, bottom: 0, width: "1px",
-            background: "linear-gradient(transparent, rgba(112,0,255,0.2) 20%, rgba(112,0,255,0.2) 80%, transparent)",
+            background: "linear-gradient(transparent, rgba(20,184,166,0.2) 20%, rgba(20,184,166,0.2) 80%, transparent)",
             pointerEvents: "none",
           }}
         />
@@ -124,10 +124,10 @@ export default function HomePage({ blogSection }) {
           style={{
             position: "absolute", left: "17px", top: "120px",
             width: "15px", height: "15px",
-            border: "1px solid rgba(112,0,255,0.6)", borderRadius: "50%",
+            border: "1px solid rgba(20,184,166,0.6)", borderRadius: "50%",
           }}
         >
-          <div style={{ position: "absolute", inset: "3px", background: "#7000FF", borderRadius: "50%", boxShadow: "0 0 12px rgba(112,0,255,0.9)" }} />
+          <div style={{ position: "absolute", inset: "3px", background: "#087f78", borderRadius: "50%", boxShadow: "0 0 12px rgba(20,184,166,0.9)" }} />
         </div>
 
         <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
@@ -189,7 +189,7 @@ export default function HomePage({ blogSection }) {
                       color: "white",
                       lineHeight: 1,
                     }}>
-                      <span style={{ color: "#7000FF" }}>{num}</span>
+                      <span style={{ color: "#14b8a6" }}>{num}</span>
                     </div>
                     <div style={{
                       fontFamily: "'JetBrains Mono', monospace",
