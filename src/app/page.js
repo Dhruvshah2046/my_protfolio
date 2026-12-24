@@ -1,13 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Projects from "@/components/Projects";
-import CodeBiography from "@/components/CodeBiography";
-import Skills from "@/components/Skills";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
+
+const CodeBiography = dynamic(() => import("@/components/CodeBiography"), { ssr: false });
+const Skills = dynamic(() => import("@/components/Skills"));
+const Contact = dynamic(() => import("@/components/Contact"));
+const Footer = dynamic(() => import("@/components/Footer"));
 
 function SectionLabel({ label }) {
   return (

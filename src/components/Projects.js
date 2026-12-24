@@ -223,15 +223,22 @@ function ProjectCard({ project, index, onSelect }) {
             animate={{ scale: isHovered ? 1.05 : 1 }}
             transition={{ duration: 0.6, ease: [0.33, 1, 0.68, 1] }}
           >
-            <div style={{
-              width: "100%",
-              aspectRatio: imgAspect,
-              backgroundImage: `url(${project.img})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-              transition: "filter 0.4s ease",
-              filter: isHovered ? "brightness(1.1)" : "brightness(0.85)",
-            }} />
+            <div style={{ width: "100%", aspectRatio: imgAspect, overflow: "hidden", background: "#141418" }}>
+              <img
+                src={project.img || "/images/sync-cover.png"}
+                alt={project.title.replace(/\n/g, " ")}
+                loading="lazy"
+                decoding="async"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  display: "block",
+                  transition: "filter 0.4s ease",
+                  filter: isHovered ? "brightness(1.1)" : "brightness(0.85)",
+                }}
+              />
+            </div>
           </motion.div>
           <div style={{
             position: "absolute", inset: 0,
@@ -521,6 +528,34 @@ function ProjectModal({ project, onClose }) {
 /* ─── Main Section ─── */
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const [allProjects, setAllProjects] = useState(projects);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/projects")
+      .then((res) => (res.ok ? res.json() : { projects: [] }))
+      .then((data) => {
+        if (!active || !Array.isArray(data.projects) || data.projects.length === 0) return;
+        const dynamicProjects = data.projects.map((row, idx) => ({
+          num: String(projects.length + idx + 1).padStart(2, "0"),
+          title: row.title || "Untitled Project",
+          img: row.img || "/images/sync-cover.png",
+          href: "#",
+          type: row.type === "v" ? "v" : "h",
+          colWidth: "45%",
+          mt: idx % 2 === 0 ? 60 : 120,
+          ml: idx % 2 === 0 ? 0 : 60,
+          briefSections: [
+            { title: "Overview", body: row.overview || `Live web project: ${row.title}` },
+          ],
+          demoUrl: row.demo_url || "#",
+          tech: Array.isArray(row.tech) ? row.tech : [],
+        }));
+        setAllProjects([...projects, ...dynamicProjects]);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   return (
     <section id="projects" style={{ position: "relative", padding: "140px 0 200px", overflow: "hidden", backgroundColor: "#0a0a0a" }}>
@@ -557,8 +592,8 @@ export default function Projects() {
       </div>
 
       <div className="projects-grid">
-        {projects.map((project, i) => (
-          <ProjectCard key={project.num} project={project} index={i} onSelect={setSelectedProject} />
+        {allProjects.map((project, i) => (
+          <ProjectCard key={`${project.num}-${project.title}`} project={project} index={i} onSelect={setSelectedProject} />
         ))}
       </div>
 
