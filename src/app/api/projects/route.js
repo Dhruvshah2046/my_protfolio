@@ -69,6 +69,32 @@ export async function GET() {
   }
 }
 
+function parseProjectBody(body) {
+  const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
+  const demoUrl = typeof body.demoUrl === "string" ? body.demoUrl.trim().slice(0, 500) : "";
+  const img = typeof body.img === "string" && body.img.trim() ? body.img.trim().slice(0, 500) : "/images/sync-cover.png";
+  const type = body.type === "v" ? "v" : "h";
+  const overview = typeof body.overview === "string" ? body.overview.trim().slice(0, 2000) : "";
+  const tech = Array.isArray(body.tech)
+    ? body.tech.map((t) => String(t).trim()).filter(Boolean).slice(0, 12)
+    : [];
+
+  if (!title || !demoUrl || !isSafeUrl(demoUrl) || !isSafeUrl(img)) {
+    return { error: "Please provide a valid title and http(s) URL." };
+  }
+
+  return {
+    record: {
+      title,
+      demo_url: demoUrl,
+      img,
+      type,
+      overview: overview || `Live web project: ${title}`,
+      tech,
+    },
+  };
+}
+
 export async function POST(req) {
   try {
     if (!process.env.ADMIN_PASSWORD) {
@@ -94,31 +120,15 @@ export async function POST(req) {
     }
 
     const body = await req.json();
-    const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
-    const demoUrl = typeof body.demoUrl === "string" ? body.demoUrl.trim().slice(0, 500) : "";
-    const img = typeof body.img === "string" && body.img.trim() ? body.img.trim().slice(0, 500) : "/images/sync-cover.png";
-    const type = body.type === "v" ? "v" : "h";
-    const overview = typeof body.overview === "string" ? body.overview.trim().slice(0, 2000) : "";
-    const tech = Array.isArray(body.tech)
-      ? body.tech.map((t) => String(t).trim()).filter(Boolean).slice(0, 12)
-      : [];
-
-    if (!title || !demoUrl || !isSafeUrl(demoUrl) || !isSafeUrl(img)) {
-      return new Response(JSON.stringify({ error: "Please provide a valid title and http(s) URL." }), {
+    const { record, error } = parseProjectBody(body);
+    if (error) {
+      return new Response(JSON.stringify({ error }), {
         status: 400,
         headers: { "Content-Type": "application/json" },
       });
     }
 
-    const record = {
-      title,
-      demo_url: demoUrl,
-      img,
-      type,
-      overview: overview || `Live web project: ${title}`,
-      tech,
-      created_at: new Date().toISOString(),
-    };
+    const newRecord = { ...record, created_at: new Date().toISOString() };
 
     const response = await fetch(`${url}/rest/v1/projects`, {
       method: "POST",
@@ -128,7 +138,7 @@ export async function POST(req) {
         Authorization: `Bearer ${key}`,
         Prefer: "return=representation",
       },
-      body: JSON.stringify(record),
+      body: JSON.stringify(newRecord),
     });
 
     if (!response.ok) {
@@ -141,13 +151,81 @@ export async function POST(req) {
     }
 
     const inserted = await response.json();
-    return new Response(JSON.stringify({ project: inserted[0] || record }), {
+    return new Response(JSON.stringify({ project: inserted[0] || newRecord }), {
       status: 201,
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
     console.error("Projects POST error:", error);
     return new Response(JSON.stringify({ error: "Failed to save project." }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+}
+
+export async function PATCH(req) {
+  try {
+    if (!verifyAdminPassword(req)) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const { url, key } = getSupabaseConfig(true);
+    if (!url || !key) {
+      return new Response(JSON.stringify({ error: "Supabase is not configured." }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const body = await req.json();
+    const id = typeof body.id === "string" ? body.id.trim() : "";
+    if (!id) {
+      return new Response(JSON.stringify({ error: "Project ID is required." }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const { record, error } = parseProjectBody(body);
+    if (error) {
+      return new Response(JSON.stringify({ error }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const response = await fetch(`${url}/rest/v1/projects?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify(record),
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      console.error("Supabase project update error:", errData);
+      return new Response(
+        JSON.stringify({ error: errData.message || "Failed to update project." }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    const updated = await response.json();
+    return new Response(JSON.stringify({ project: updated[0] || { id, ...record } }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (error) {
+    console.error("Projects PATCH error:", error);
+    return new Response(JSON.stringify({ error: "Failed to update project." }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

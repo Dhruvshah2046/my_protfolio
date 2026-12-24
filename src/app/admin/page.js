@@ -32,6 +32,7 @@ export default function AdminPage() {
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(false);
   const [autoFilling, setAutoFilling] = useState(false);
+  const [editingId, setEditingId] = useState(null);
 
   const [form, setForm] = useState({
     demoUrl: "",
@@ -139,13 +140,15 @@ export default function AdminPage() {
         .map((t) => t.trim())
         .filter(Boolean);
 
+      const isEditing = Boolean(editingId);
       const res = await fetch("/api/projects", {
-        method: "POST",
+        method: isEditing ? "PATCH" : "POST",
         headers: {
           "Content-Type": "application/json",
           "x-admin-password": password,
         },
         body: JSON.stringify({
+          ...(isEditing ? { id: editingId } : {}),
           title: form.title,
           demoUrl: form.demoUrl,
           img: form.img,
@@ -156,17 +159,43 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setStatus({ type: "error", text: data.error || "Failed to publish project." });
+        setStatus({ type: "error", text: data.error || `Failed to ${isEditing ? "update" : "publish"} project.` });
       } else {
-        setStatus({ type: "success", text: "Project published! It is now live on your portfolio." });
+        setStatus({
+          type: "success",
+          text: isEditing
+            ? "Project updated! Changes are live on your portfolio."
+            : "Project published! It is now live on your portfolio.",
+        });
+        setEditingId(null);
         setForm({ demoUrl: "", title: "", img: "", type: "h", tech: "", overview: "" });
         loadProjects();
       }
     } catch {
-      setStatus({ type: "error", text: "Network error while publishing." });
+      setStatus({ type: "error", text: "Network error while saving project." });
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleStartEdit = (project) => {
+    setEditingId(project.id);
+    setForm({
+      demoUrl: project.demo_url || "",
+      title: project.title || "",
+      img: project.img || "",
+      type: project.type === "v" ? "v" : "h",
+      tech: Array.isArray(project.tech) ? project.tech.join(", ") : "",
+      overview: project.overview || "",
+    });
+    setStatus(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setForm({ demoUrl: "", title: "", img: "", type: "h", tech: "", overview: "" });
+    setStatus(null);
   };
 
   const handleDelete = async (id) => {
@@ -330,13 +359,24 @@ export default function AdminPage() {
                 />
               </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                style={{ padding: "14px 28px", background: "#7000FF", color: "white", borderRadius: "100px", fontWeight: 700, cursor: "pointer", fontSize: "14px", alignSelf: "flex-start" }}
-              >
-                {loading ? "Publishing..." : "Publish to Portfolio"}
-              </button>
+              <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  style={{ padding: "14px 28px", background: "#7000FF", color: "white", borderRadius: "100px", fontWeight: 700, cursor: "pointer", fontSize: "14px" }}
+                >
+                  {loading ? (editingId ? "Updating..." : "Publishing...") : (editingId ? "Update Project" : "Publish to Portfolio")}
+                </button>
+                {editingId && (
+                  <button
+                    type="button"
+                    onClick={handleCancelEdit}
+                    style={{ padding: "14px 22px", background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.8)", borderRadius: "100px", fontWeight: 600, cursor: "pointer", fontSize: "14px" }}
+                  >
+                    Cancel Edit
+                  </button>
+                )}
+              </div>
             </form>
 
             <div style={{ marginTop: "40px" }}>
@@ -369,22 +409,38 @@ export default function AdminPage() {
                           {p.demo_url}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(p.id)}
-                        style={{
-                          padding: "8px 14px",
-                          background: "rgba(239,68,68,0.12)",
-                          border: "1px solid rgba(239,68,68,0.35)",
-                          color: "#fca5a5",
-                          borderRadius: "8px",
-                          fontSize: "12px",
-                          cursor: "pointer",
-                          flexShrink: 0,
-                        }}
-                      >
-                        Delete
-                      </button>
+                      <div style={{ display: "flex", gap: "8px", flexShrink: 0 }}>
+                        <button
+                          type="button"
+                          onClick={() => handleStartEdit(p)}
+                          style={{
+                            padding: "8px 14px",
+                            background: "rgba(112,0,255,0.16)",
+                            border: "1px solid rgba(112,0,255,0.45)",
+                            color: "#d8b4fe",
+                            borderRadius: "8px",
+                            fontSize: "12px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(p.id)}
+                          style={{
+                            padding: "8px 14px",
+                            background: "rgba(239,68,68,0.12)",
+                            border: "1px solid rgba(239,68,68,0.35)",
+                            color: "#fca5a5",
+                            borderRadius: "8px",
+                            fontSize: "12px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
