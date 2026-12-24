@@ -9,6 +9,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 /* ─── Hide default cursor on desktop only ────────────────── */
@@ -24,6 +26,8 @@ body {
   color: #ffffff;
   font-family: 'Space Grotesk', sans-serif;
   line-height: 1.5;
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -148,6 +152,10 @@ body::after {
   grid-template-columns: 1fr 360px;
   gap: 80px;
   align-items: flex-start;
+}
+
+.contact-grid > * {
+  min-width: 0;
 }
 
 /* ─── Projects grid, project card ───────────────────────── */

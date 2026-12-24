@@ -81,10 +81,10 @@ function InlineInput({ placeholder, value, onChange, type = "text", maxLength = 
         fontSize: "inherit",
         letterSpacing: "inherit",
         padding: "0 6px 4px",
-        width: value ? `${Math.max(value.length + 1, placeholder.length)}ch` : `${placeholder.length}ch`,
+        width: `min(100%, ${Math.max(placeholder.length + 2, 12)}ch)`,
         maxWidth: "100%",
         boxSizing: "border-box",
-        transition: "all 0.3s ease",
+        transition: "border-color 0.3s ease",
       }}
       onFocus={(e) => (e.currentTarget.style.borderColor = "#7000FF")}
       onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)")}
