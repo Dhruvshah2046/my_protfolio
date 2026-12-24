@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "blog:telegram": "node scripts/telegram-blog.mjs",
+    "blog:watch": "node scripts/telegram-blog.mjs --watch --publish",
+    "blog:test": "node --test scripts/blog-message.test.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",

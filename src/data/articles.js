@@ -1,4 +1,6 @@
-export const articles = [
+import telegramArticles from "./telegram-articles.json";
+
+const featuredArticles = [
   {
     slug: "building-trafix-with-edge-ai",
     title: "Building Trafix with Edge AI",
@@ -52,3 +54,5 @@ export const articles = [
     ],
   },
 ];
+
+export const articles = [...telegramArticles, ...featuredArticles];

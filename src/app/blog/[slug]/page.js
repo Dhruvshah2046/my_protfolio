@@ -54,7 +54,7 @@ export default async function ArticlePage({ params }) {
             <p>{section.body}</p>
           </section>
         ))}
-        <p style={{ marginTop: 36 }}><Link className={styles.link} href={`/projects/${article.project}`}>View the related project case study</Link></p>
+        {article.project && <p style={{ marginTop: 36 }}><Link className={styles.link} href={`/projects/${article.project}`}>View the related project case study</Link></p>}
         <section className={styles.section}>
           <h2>More articles</h2>
           <ul style={{ paddingLeft: 22 }}>

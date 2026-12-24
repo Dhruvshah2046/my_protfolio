@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { articles } from "@/data/articles";
+import ArticleBrowser from "./ArticleBrowser";
 import styles from "./blog.module.css";
 
 export const metadata = {
@@ -19,16 +20,7 @@ export default function BlogPage() {
       <p className={styles.kicker}>Notes from Dhruv Shah</p>
       <h1 className={styles.title}>Developer Blog</h1>
       <p className={styles.intro}>Project breakdowns covering the tools, design choices and data flows behind my web and computer vision work.</p>
-      <div className={styles.grid}>
-        {articles.map((article) => (
-          <Link className={styles.card} key={article.slug} href={`/blog/${article.slug}`}>
-            <span className={styles.kicker}>{article.topic}</span>
-            <h2>{article.title}</h2>
-            <p>{article.description}</p>
-            <span className={styles.link} style={{ display: "inline-block", marginTop: 20 }}>Read article</span>
-          </Link>
-        ))}
-      </div>
+      <ArticleBrowser articles={articles.map(({ slug, title, description, topic }) => ({ slug, title, description, topic }))} />
     </main>
   );
 }
