@@ -1,0 +1,21 @@
+# Dhruv Shah — Full-Stack Developer & Creative Technologist
+
+> Portfolio: https://dhruvdevelop.vercel.app
+> GitHub: https://github.com/Dhruvshah2046
+> LinkedIn: https://www.linkedin.com/in/dhruvshah-dev
+> Email: dhruvshah0420@gmail.com
+
+## About
+Dhruv Shah is a full-stack developer and creative technologist with 3+ years of experience building high-performance web applications, interactive 3D experiences, and AI/computer-vision systems.
+
+## Core Technologies
+- Frontend & 3D: Next.js, React, TypeScript, JavaScript, Three.js, GSAP, Framer Motion, GLSL
+- Backend & Data: Node.js, GraphQL, PostgreSQL, MySQL, Supabase, REST APIs
+- AI & Edge: Python, YOLOv8, OpenCV, MediaPipe, Raspberry Pi, MQTT
+
+## Featured Projects
+1. **Epic Eats Platform** (https://epiceats-flame.vercel.app/login.html) — E-commerce food delivery platform with a 3D product viewer, GSAP motion choreography, and MySQL backend.
+2. **Sync Management Site** (https://frontend-seven-orpin-60.vercel.app/home) — Collaborative Kanban, sprint, and roadmap portal built with TypeScript, GraphQL subscriptions, and PostgreSQL.
+3. **Trafix** — Edge AI traffic signal optimization system using YOLOv8 vehicle detection on Raspberry Pi with MQTT telemetry.
+4. **Virtual Painter** — Contactless real-time webcam drawing canvas built with Python, OpenCV, and MediaPipe Hands.
+5. **Roronoa Zoro Legend Experience** (https://dogstudio-zoro-clone.vercel.app/) — Cinematic 3D interactive web experience built with Three.js, GSAP, and custom GLSL shaders.
