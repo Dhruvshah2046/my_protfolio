@@ -1,3 +1,8 @@
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const ipRequests = new Map();
+
 function escapeHtml(value) {
   return String(value)
     .replace(/&/g, "&amp;")
@@ -7,10 +12,32 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
+function cleanSingleLine(value, maxLength) {
+  return typeof value === "string"
+    ? value.replace(/[\r\n]+/g, " ").trim().slice(0, maxLength)
+    : "";
+}
+
+function isRateLimited(req) {
+  const forwarded = req.headers.get("x-forwarded-for") || "";
+  const ip = forwarded.split(",")[0].trim() || "unknown";
+  const now = Date.now();
+  const timestamps = (ipRequests.get(ip) || []).filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
+
+  if (timestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
+    ipRequests.set(ip, timestamps);
+    return true;
+  }
+
+  timestamps.push(now);
+  ipRequests.set(ip, timestamps);
+  return false;
+}
+
 /**
  * Forward contact submission via Resend email API when RESEND_API_KEY is configured.
  */
-async function sendEmailNotification({ name, email, project, budget, createdAt }) {
+async function sendEmailNotification({ name, email, phone, project, budget, createdAt }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return { channel: "email", skipped: true };
 
@@ -19,6 +46,7 @@ async function sendEmailNotification({ name, email, project, budget, createdAt }
 
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
+  const safePhone = escapeHtml(phone);
   const safeProject = escapeHtml(project);
   const safeBudget = escapeHtml(budget);
 
@@ -37,7 +65,8 @@ async function sendEmailNotification({ name, email, project, budget, createdAt }
         `New portfolio contact message:`,
         `Name: ${name}`,
         `Email: ${email}`,
-        `Project: ${project}`,
+        `Contact Number: ${phone}`,
+        `Project / Issue: ${project}`,
         `Budget: ${budget}`,
         `Time: ${createdAt}`,
       ].join("\n"),
@@ -46,7 +75,8 @@ async function sendEmailNotification({ name, email, project, budget, createdAt }
           <h2 style="margin: 0 0 16px; color: #a855f7;">New Portfolio Inquiry</h2>
           <p style="margin: 8px 0;"><strong>Name:</strong> ${safeName}</p>
           <p style="margin: 8px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}" style="color: #c084fc;">${safeEmail}</a></p>
-          <p style="margin: 8px 0;"><strong>Project:</strong> ${safeProject}</p>
+          <p style="margin: 8px 0;"><strong>Contact Number:</strong> <a href="tel:${safePhone}" style="color: #c084fc;">${safePhone}</a></p>
+          <p style="margin: 8px 0;"><strong>What they're dealing with:</strong> ${safeProject}</p>
           <p style="margin: 8px 0;"><strong>Budget:</strong> ${safeBudget}</p>
           <p style="margin: 16px 0 0; font-size: 12px; color: #9ca3af;">Submitted at ${escapeHtml(createdAt)}</p>
         </div>
@@ -65,7 +95,7 @@ async function sendEmailNotification({ name, email, project, budget, createdAt }
 /**
  * Forward contact submission to Telegram via Bot API when configured.
  */
-async function sendTelegramNotification({ name, email, project, budget, createdAt }) {
+async function sendTelegramNotification({ name, email, phone, project, budget, createdAt }) {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!botToken || !chatId) return { channel: "telegram", skipped: true };
@@ -75,16 +105,17 @@ async function sendTelegramNotification({ name, email, project, budget, createdA
     ``,
     `<b>Name:</b> ${escapeHtml(name)}`,
     `<b>Email:</b> ${escapeHtml(email)}`,
-    `<b>Project:</b> ${escapeHtml(project)}`,
+    `<b>Contact Number:</b> ${escapeHtml(phone)}`,
+    `<b>What they're dealing with:</b> ${escapeHtml(project)}`,
     `<b>Budget:</b> ${escapeHtml(budget)}`,
     `<b>Time:</b> ${escapeHtml(createdAt)}`,
   ].join("\n");
 
-  const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+  const response = await fetch(`https://api.telegram.org/bot${botToken.trim()}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      chat_id: chatId,
+      chat_id: chatId.trim(),
       text,
       parse_mode: "HTML",
     }),
@@ -101,7 +132,7 @@ async function sendTelegramNotification({ name, email, project, budget, createdA
 /**
  * Store contact submission in Supabase `messages` table when configured.
  */
-async function saveToSupabase({ name, email, project, budget, createdAt }) {
+async function saveToSupabase({ name, email, phone, project, budget, createdAt }) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_ANON_KEY;
 
@@ -120,6 +151,7 @@ async function saveToSupabase({ name, email, project, budget, createdAt }) {
     body: JSON.stringify({
       name,
       email,
+      phone,
       project,
       budget,
       created_at: createdAt,
@@ -136,19 +168,45 @@ async function saveToSupabase({ name, email, project, budget, createdAt }) {
 
 export async function POST(req) {
   try {
-    const body = await req.json();
-    const { name, email, project, budget } = body;
+    if (isRateLimited(req)) {
+      return new Response(JSON.stringify({ error: "Too many requests. Please wait a few minutes and try again." }), {
+        status: 429,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
 
-    // Validate input
-    if (!name || !email || !project || !budget) {
-      return new Response(JSON.stringify({ error: "Missing required fields" }), {
+    const body = await req.json();
+
+    // Honeypot check: silently accept bot submissions without forwarding
+    if (typeof body.website === "string" && body.website.trim().length > 0) {
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const name = cleanSingleLine(body.name, 100);
+    const email = cleanSingleLine(body.email, 120);
+    const phone = cleanSingleLine(body.phone, 30);
+    const project = cleanSingleLine(body.project, 200);
+    const budget = cleanSingleLine(body.budget, 60);
+
+    if (!name || !email || !phone || !project || !budget) {
+      return new Response(JSON.stringify({ error: "Please fill in all required fields." }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    if (!EMAIL_REGEX.test(email)) {
+      return new Response(JSON.stringify({ error: "Please enter a valid email address." }), {
         status: 400,
         headers: { "Content-Type": "application/json" },
       });
     }
 
     const createdAt = new Date().toISOString();
-    const payload = { name, email, project, budget, createdAt };
+    const payload = { name, email, phone, project, budget, createdAt };
 
     const results = await Promise.allSettled([
       saveToSupabase(payload),
@@ -156,7 +214,6 @@ export async function POST(req) {
       sendTelegramNotification(payload),
     ]);
 
-    const errors = [];
     let anySent = false;
 
     for (const result of results) {
@@ -164,15 +221,12 @@ export async function POST(req) {
         if (result.value?.sent) anySent = true;
       } else {
         console.error("Contact channel error:", result.reason);
-        errors.push(result.reason?.message || String(result.reason));
       }
     }
 
     if (!anySent) {
-      const errorMessage = errors.length
-        ? errors.join(" | ")
-        : "No contact channels configured (check Vercel environment variables).";
-      return new Response(JSON.stringify({ error: errorMessage }), {
+      console.error("All contact channels failed or were unconfigured.");
+      return new Response(JSON.stringify({ error: "Unable to send your message right now. Please try again later." }), {
         status: 500,
         headers: { "Content-Type": "application/json" },
       });
@@ -184,7 +238,7 @@ export async function POST(req) {
     });
   } catch (error) {
     console.error("Contact API error:", error);
-    return new Response(JSON.stringify({ error: error.message || "Internal server error" }), {
+    return new Response(JSON.stringify({ error: "Unable to send your message right now. Please try again later." }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

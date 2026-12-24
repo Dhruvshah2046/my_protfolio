@@ -21,11 +21,21 @@ const steps = [
           value={data.name}
           onChange={(v) => set({ ...data, name: v })}
         />
-        {" "}and I&apos;d love to reach out from{" "}
+        , my email is{" "}
         <InlineInput
+          type="email"
           placeholder="your@email.com"
+          maxLength={120}
           value={data.email}
           onChange={(v) => set({ ...data, email: v })}
+        />
+        {" "}and my contact number is{" "}
+        <InlineInput
+          type="tel"
+          placeholder="+91 98765 43210"
+          maxLength={30}
+          value={data.phone}
+          onChange={(v) => set({ ...data, phone: v })}
         />
       </span>
     ),
@@ -33,15 +43,17 @@ const steps = [
   {
     prompt: (data, set) => (
       <span>
-        I need help with a{" "}
+        I&apos;m looking for help with{" "}
         <InlineInput
-          placeholder="project type"
+          placeholder="what you're dealing with"
+          maxLength={200}
           value={data.project}
           onChange={(v) => set({ ...data, project: v })}
         />
         {" "}and my budget is around{" "}
         <InlineInput
           placeholder="$5k–$15k"
+          maxLength={60}
           value={data.budget}
           onChange={(v) => set({ ...data, budget: v })}
         />
@@ -50,13 +62,13 @@ const steps = [
   },
 ];
 
-function InlineInput({ placeholder, value, onChange }) {
+function InlineInput({ placeholder, value, onChange, type = "text", maxLength = 100 }) {
   return (
     <input
-      type="text"
+      type={type}
       placeholder={placeholder}
       value={value}
-      maxLength={100}
+      maxLength={maxLength}
       onChange={(e) => onChange(e.target.value)}
       style={{
         background: "transparent",
@@ -82,13 +94,13 @@ function InlineInput({ placeholder, value, onChange }) {
 
 export default function Contact() {
   const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState({ name: "", email: "", project: "", budget: "" });
+  const [formData, setFormData] = useState({ name: "", email: "", phone: "", project: "", budget: "", website: "" });
   const [sent, setSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
 
   const canNext = step === 0
-    ? formData.name.trim() && formData.email.trim() && !isSubmitting
+    ? formData.name.trim() && formData.email.trim() && formData.phone.trim() && !isSubmitting
     : formData.project.trim() && formData.budget.trim() && !isSubmitting;
 
   const handleNext = async () => {
@@ -161,6 +173,16 @@ export default function Contact() {
           <div>
             {!sent ? (
               <>
+                <input
+                  type="text"
+                  name="website"
+                  value={formData.website}
+                  onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{ position: "absolute", left: "-9999px", opacity: 0, pointerEvents: "none" }}
+                />
                 <motion.div
                   key={step}
                   initial={{ opacity: 0, y: 20 }}
