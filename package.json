@@ -14,13 +14,9 @@
     "blog:setup": "node scripts/setup-telegram-blog.mjs --local"
   },
   "dependencies": {
-    "framer-motion": "^12.38.0",
-    "lenis": "^1.3.21",
-    "lucide-react": "^1.7.0",
     "next": "16.2.2",
     "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "react-icons": "^5.6.0"
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
     "eslint": "^9",
