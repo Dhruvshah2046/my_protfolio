@@ -161,7 +161,7 @@ export default function Home() {
                 marginBottom: "24px",
                 letterSpacing: "-0.01em",
               }}>
-                I believe that code is more than just instructions for a machine — it&apos;s a way to bridge the gap between imagination and reality.
+                I am Dhruv Shah, a full-stack developer and creative technologist working across web applications, interactive 3D experiences, and computer vision.
               </p>
               <p style={{
                 fontFamily: "'Space Grotesk', sans-serif",
@@ -170,7 +170,7 @@ export default function Home() {
                 lineHeight: 1.75,
                 letterSpacing: "-0.01em",
               }}>
-                My approach is deeply rooted in design thinking and technical precision. Every project is an opportunity to push the boundaries of what&apos;s possible on the web.
+                My portfolio includes Epic Eats, a food delivery platform, Sync, a collaborative project management app, and Trafix, an edge AI traffic management project. I also build creative experiences with Three.js and computer vision tools with Python.
               </p>
 
               {/* Stats */}

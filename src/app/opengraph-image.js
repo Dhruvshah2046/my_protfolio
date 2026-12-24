@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
 export const alt = "Dhruv Shah — Full-Stack Developer & Creative Technologist";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

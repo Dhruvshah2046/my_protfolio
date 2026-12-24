@@ -2,9 +2,8 @@ import "./globals.css";
 import CustomCursor from "@/components/CustomCursor";
 
 const siteUrl = "https://dhruvdevelop.vercel.app";
-const siteTitle = "Dhruv Shah — Full-Stack Developer & Creative Technologist";
-const siteDescription =
-  "Portfolio of Dhruv Shah — building high-performance web apps, interactive 3D experiences, and AI-powered systems with Next.js, React, Python, and Three.js.";
+const siteTitle = "Dhruv Shah | Full-Stack Developer & Creative Technologist";
+const siteDescription = "Dhruv Shah is a full-stack developer and creative technologist. Explore web apps, interactive 3D experiences, and computer vision projects built with React, Next.js, and Python.";
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -47,11 +46,13 @@ export const metadata = {
     title: siteTitle,
     description: siteDescription,
     locale: "en_US",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Dhruv Shah — Full-Stack Developer and Creative Technologist" }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
+    images: ["/twitter-image"],
   },
 };
 
@@ -71,7 +72,7 @@ const jsonLd = {
       "@id": `${siteUrl}/#person`,
       name: "Dhruv Shah",
       url: siteUrl,
-      email: "mailto:dhruvshah0420@gmail.com",
+      email: "dhruvshah0420@gmail.com",
       jobTitle: "Full-Stack Developer & Creative Technologist",
       description: siteDescription,
       sameAs: [
@@ -154,7 +155,7 @@ export default function RootLayout({ children }) {
       <body style={{ backgroundColor: "#0a0a0a" }}>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
         <CustomCursor />
         {children}
