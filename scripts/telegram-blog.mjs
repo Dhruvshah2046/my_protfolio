@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { parseBlogMessage } from "./blog-message.mjs";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
-const token = process.env.TELEGRAM_BLOG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+const token = process.env.TELEGRAM_BLOG_TOKEN || process.env.TELEGRAM_BLOG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
 const chatId = process.env.TELEGRAM_BLOG_CHAT_ID || process.env.TELEGRAM_CHAT_ID;
 const watch = process.argv.includes("--watch");
 const publish = process.argv.includes("--publish");

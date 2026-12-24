@@ -1,16 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { articles } from "@/data/articles";
+import { getPublishedArticles } from "@/lib/published-articles";
 import ShareArticle from "../ShareArticle";
 import styles from "../blog.module.css";
 
 const siteUrl = "https://dhruvdevelop.vercel.app";
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return articles.map(({ slug }) => ({ slug }));
-}
+export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }) {
   const { slug } = await params;
+  const articles = await getPublishedArticles();
   const article = articles.find((item) => item.slug === slug);
   if (!article) return {};
   const url = `${siteUrl}/blog/${slug}`;
@@ -24,6 +22,7 @@ export async function generateMetadata({ params }) {
 }
 export default async function ArticlePage({ params }) {
   const { slug } = await params;
+  const articles = await getPublishedArticles();
   const article = articles.find((item) => item.slug === slug);
   if (!article) notFound();
   const url = `${siteUrl}/blog/${slug}`;
@@ -33,6 +32,7 @@ export default async function ArticlePage({ params }) {
     headline: article.title,
     description: article.description,
     mainEntityOfPage: url,
+    ...(article.created_at ? { datePublished: article.created_at } : {}),
     author: { "@type": "Person", name: "Dhruv Shah", url: siteUrl },
   };
   return (

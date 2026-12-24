@@ -9,7 +9,9 @@
     "lint": "eslint",
     "blog:telegram": "node scripts/telegram-blog.mjs",
     "blog:watch": "node scripts/telegram-blog.mjs --watch --publish",
-    "blog:test": "node --test scripts/blog-message.test.mjs"
+    "blog:test": "node --test scripts/blog-message.test.mjs",
+    "postbuild": "node scripts/setup-telegram-blog.mjs",
+    "blog:setup": "node scripts/setup-telegram-blog.mjs --local"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",

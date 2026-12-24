@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { articles } from "@/data/articles";
+import { getPublishedArticles } from "@/lib/published-articles";
 import ArticleBrowser from "./ArticleBrowser";
 import styles from "./blog.module.css";
 
@@ -10,7 +10,10 @@ export const metadata = {
   openGraph: { title: "Developer Blog | Dhruv Shah", url: "/blog", description: "Technical articles and project breakdowns by Dhruv Shah." },
 };
 
-export default function BlogPage() {
+export const dynamic = "force-dynamic";
+
+export default async function BlogPage() {
+  const articles = await getPublishedArticles();
   return (
     <main className={styles.page}>
       <nav className={styles.nav} aria-label="Blog navigation">
