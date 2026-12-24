@@ -65,6 +65,7 @@ export default function Navbar() {
           { label: "Start", href: "#" },
           { label: "Work", href: "#projects" },
           { label: "About", href: "#about" },
+          { label: "Blog", href: "/blog" },
           { label: "Contact", href: "#contact" },
         ].map(({ label, href }) => (
           <a

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { articles } from "@/data/articles";
 import { projects } from "@/data/projects";
 
 const siteUrl = "https://dhruvdevelop.vercel.app";
@@ -38,6 +39,7 @@ export default async function ProjectPage({ params }) {
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
   const title = project.title.replace(/\n/g, " ");
+  const relatedArticles = articles.filter((article) => article.project === slug);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -66,6 +68,7 @@ export default async function ProjectPage({ params }) {
         ))}
         {project.demoUrl && <p style={{ marginTop: 32 }}><a href={project.demoUrl} style={{ color: "#c4a4ff", textDecoration: "underline" }}>View {title} project</a></p>}
       </article>
+      {relatedArticles.length > 0 && <section style={{ marginTop: 36 }}><h2>Related articles</h2><ul>{relatedArticles.map((article) => <li key={article.slug}><Link href={`/blog/${article.slug}`} style={{ color: "#c4a4ff", textDecoration: "underline" }}>{article.title}</Link></li>)}</ul></section>}
       <nav aria-label="More projects" style={{ marginTop: 56 }}>
         <h2>More projects</h2>
         <ul>
