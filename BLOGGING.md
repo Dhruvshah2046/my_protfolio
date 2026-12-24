@@ -52,3 +52,14 @@ place. Redeploy after changing environment variables.
 `blog:telegram` and `blog:watch` commands remain available for a separate bot
 without a webhook. Telegram's polling and webhooks cannot run on the same bot
 at the same time.
+
+## Remove or restore posts
+
+After running `supabase/migrations/002_blog_hidden_posts.sql` in Supabase SQL
+Editor, use the configured private bot chat.
+
+- `/blogs` lists visible posts and their slugs. Use `/blogs 2` for the next page.
+- `/delete article-slug` removes a post from the site and sitemap.
+- `/restore article-slug` restores a removed post.
+
+Removal is reversible. Both built-in and Telegram posts can be removed.

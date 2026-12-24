@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { articles } from "@/data/articles";
+import { getPublishedArticles } from "@/lib/published-articles";
 import { projects } from "@/data/projects";
 
 const siteUrl = "https://dhruvdevelop.vercel.app";
-export const dynamicParams = false;
+export const dynamic = "force-dynamic";
 
 const descriptions = {
   "epic-eats": "Explore Dhruv Shah's Epic Eats case study, a food delivery web application with interactive 3D product views, GSAP animation, and a MySQL backend.",
@@ -13,10 +13,6 @@ const descriptions = {
   "virtual-painter": "Explore Virtual Painter, Dhruv Shah's webcam drawing application built with Python, OpenCV, and MediaPipe.",
   "zoro-legend": "Explore Dhruv Shah's cinematic Roronoa Zoro web experience built with Three.js, React, GSAP, and GLSL shaders.",
 };
-
-export function generateStaticParams() {
-  return projects.map(({ slug }) => ({ slug }));
-}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -39,6 +35,7 @@ export default async function ProjectPage({ params }) {
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
   const title = project.title.replace(/\n/g, " ");
+  const articles = await getPublishedArticles();
   const relatedArticles = articles.filter((article) => article.project === slug);
   const structuredData = {
     "@context": "https://schema.org",
