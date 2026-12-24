@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getPublishedArticles } from "@/lib/published-articles";
 import ArticleBrowser from "./ArticleBrowser";
 import styles from "./blog.module.css";
@@ -15,6 +16,10 @@ export default async function BlogPage() {
   const articles = await getPublishedArticles();
   return (
     <main className={styles.page}>
+      <nav className={styles.nav} aria-label="Blog navigation">
+        <Link className={styles.link} href="/">Portfolio</Link>
+        <Link className={styles.link} href="/#projects">Projects</Link>
+      </nav>
       <p className={styles.kicker}>Notes from Dhruv Shah</p>
       <h1 className={styles.title}>Developer Blog</h1>
       <p className={styles.intro}>Project breakdowns covering the tools, design choices and data flows behind my web and computer vision work.</p>

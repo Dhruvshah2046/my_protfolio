@@ -1,5 +1,5 @@
 import "./globals.css";
-import Navbar from "@/components/Navbar";
+import CustomCursor from "@/components/CustomCursor";
 
 const siteUrl = "https://dhruvdevelop.vercel.app";
 const siteTitle = "Dhruv Shah | Full-Stack Developer & Creative Technologist";
@@ -148,12 +148,16 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body style={{ backgroundColor: "#0a0a0a" }}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
-        <Navbar />
+        <CustomCursor />
         {children}
       </body>
     </html>
