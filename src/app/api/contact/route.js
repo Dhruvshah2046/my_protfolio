@@ -98,6 +98,42 @@ async function sendTelegramNotification({ name, email, project, budget, createdA
   return { channel: "telegram", sent: true };
 }
 
+/**
+ * Store contact submission in Supabase `messages` table when configured.
+ */
+async function saveToSupabase({ name, email, project, budget, createdAt }) {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    return { channel: "supabase", skipped: true, reason: "SUPABASE_URL or SUPABASE_ANON_KEY not set" };
+  }
+
+  const response = await fetch(`${supabaseUrl}/rest/v1/messages`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: supabaseKey,
+      Authorization: `Bearer ${supabaseKey}`,
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({
+      name,
+      email,
+      project,
+      budget,
+      created_at: createdAt,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(`Supabase (${response.status}): ${errorData.message || JSON.stringify(errorData)}`);
+  }
+
+  return { channel: "supabase", sent: true };
+}
+
 export async function POST(req) {
   try {
     const body = await req.json();
@@ -111,55 +147,36 @@ export async function POST(req) {
       });
     }
 
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_ANON_KEY;
-
-    if (!supabaseUrl || !supabaseKey) {
-      console.error("Supabase environment variables are not set");
-      return new Response(JSON.stringify({ error: "Server configuration error" }), {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-
     const createdAt = new Date().toISOString();
-
-    // Call Supabase REST API directly (avoiding extra dependencies)
-    const response = await fetch(`${supabaseUrl}/rest/v1/messages`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": supabaseKey,
-        "Authorization": `Bearer ${supabaseKey}`,
-        "Prefer": "return=minimal",
-      },
-      body: JSON.stringify({
-        name,
-        email,
-        project,
-        budget,
-        created_at: createdAt,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      console.error("Supabase error:", errorData);
-      throw new Error("Failed to store message in database");
-    }
-
-    // Forward message to configured notification channels without blocking form success
     const payload = { name, email, project, budget, createdAt };
+
     const results = await Promise.allSettled([
+      saveToSupabase(payload),
       sendEmailNotification(payload),
       sendTelegramNotification(payload),
     ]);
 
-    results.forEach((result) => {
-      if (result.status === "rejected") {
-        console.error("Notification forwarding error:", result.reason);
+    const errors = [];
+    let anySent = false;
+
+    for (const result of results) {
+      if (result.status === "fulfilled") {
+        if (result.value?.sent) anySent = true;
+      } else {
+        console.error("Contact channel error:", result.reason);
+        errors.push(result.reason?.message || String(result.reason));
       }
-    });
+    }
+
+    if (!anySent) {
+      const errorMessage = errors.length
+        ? errors.join(" | ")
+        : "No contact channels configured (check Vercel environment variables).";
+      return new Response(JSON.stringify({ error: errorMessage }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
@@ -167,7 +184,7 @@ export async function POST(req) {
     });
   } catch (error) {
     console.error("Contact API error:", error);
-    return new Response(JSON.stringify({ error: "Internal server error" }), {
+    return new Response(JSON.stringify({ error: error.message || "Internal server error" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

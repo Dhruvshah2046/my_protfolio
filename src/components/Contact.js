@@ -109,8 +109,9 @@ export default function Contact() {
           setSent(true);
           setSubmitStatus("success");
         } else {
+          const data = await response.json().catch(() => ({}));
           setSubmitStatus("error");
-          alert("Something went wrong. Please try again.");
+          alert(data.error || "Something went wrong. Please try again.");
         }
       } catch (error) {
         setSubmitStatus("error");
