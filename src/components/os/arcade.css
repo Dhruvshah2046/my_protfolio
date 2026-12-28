@@ -1,0 +1,165 @@
+.portfolio-boot {
+  position: fixed; inset: 0; z-index: 6000; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; background: #1b201b; color: #d9cba4;
+  font-family: "JetBrains Mono", monospace;
+  animation: boot-exit .65s ease both;
+}
+.boot-mark { font-size: 42px; font-weight: 700; letter-spacing: -.08em; }
+.boot-mark span { color: #93ae80; }
+.boot-progress { width: 130px; height: 5px; background: #363e30; overflow: hidden; }
+.boot-progress i { display: block; height: 100%; background: #a4b78b; transform-origin: left; animation: boot-fill .5s steps(10) both; }
+.portfolio-boot small { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+@keyframes boot-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes boot-exit { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
+.portfolio-saver {
+  position: fixed; inset: 0; z-index: 6100; width: 100%; height: 100%;
+  border: 0; overflow: hidden; background: #151b18; color: #c5d5aa; cursor: pointer;
+}
+.saver-grid {
+  position: absolute; inset: 0; opacity: .3;
+  background-image: linear-gradient(#52634a 1px, transparent 1px), linear-gradient(90deg, #52634a 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.saver-orbit {
+  position: absolute; left: 50%; top: 45%; width: min(44vw, 250px); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.saver-orbit i {
+  position: absolute; inset: 0; border: 3px solid #819b6c;
+  box-shadow: 0 0 15px #78945a44, inset 0 0 12px #78945a33;
+  animation: saver-turn 8s linear infinite;
+}
+.saver-orbit i:nth-child(2) { inset: 12%; border-color: #c5a264; animation-direction: reverse; animation-duration: 6s; }
+.saver-orbit i:nth-child(3) { inset: 25%; border-color: #91aca0; animation-duration: 4s; }
+@keyframes saver-turn { to { transform: rotate(360deg); } }
+.saver-caption {
+  position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; right: 0;
+  font: 11px "JetBrains Mono", monospace; letter-spacing: .12em;
+}
+.saver-caption small { display: block; margin-top: 7px; opacity: .65; letter-spacing: 0; }
+
+.tile-arcade { padding: clamp(16px, 4vw, 28px); background: #20251e; color: #e7ddc4; font-family: "JetBrains Mono", monospace; }
+.arcade-heading, .arcade-stats, .arcade-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.arcade-heading small, .arcade-stats small { color: #a3b28f; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.arcade-heading h2 { margin: 3px 0; font-size: clamp(24px, 5vw, 34px); line-height: 1.1; }
+.arcade-heading > span { border: 1px solid #68745a; border-radius: 4px; padding: 5px 8px; font-size: 10px; }
+.tile-arcade p { color: #bcbba5; font-size: 12px; line-height: 1.5; margin: 12px 0 16px; }
+.arcade-stats { margin-bottom: 12px; }
+.arcade-stats > div { flex: 1; background: #2b3227; border: 1px solid #414c39; padding: 8px 10px; border-radius: 5px; }
+.arcade-stats strong { display: block; font-size: 19px; color: #e4d4a8; }
+.arcade-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.arcade-board .tile {
+  aspect-ratio: 1.35; border: 1px solid #46503d; border-radius: 5px;
+  background: #30382b; cursor: pointer; touch-action: manipulation;
+}
+.arcade-board .tile.active { background: #d9b567; border-color: #f2d28a; box-shadow: inset 0 2px 0 #ffe6a8, 0 0 12px #b99c5544; }
+.arcade-board .tile:focus-visible, .arcade-actions button:focus-visible { outline: 2px solid #e6d49f; outline-offset: 2px; }
+.arcade-actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 15px; }
+.arcade-actions button { border: 1px solid #9db083; border-radius: 5px; padding: 9px 13px; background: #a0b184; color: #20251e; font: inherit; font-size: 12px; cursor: pointer; }
+.arcade-actions .saver-start { background: transparent; color: #c7d0af; border-color: #58674d; }
+.arcade-actions span { font-size: 11px; color: #a9b795; }
+@media (prefers-reduced-motion: reduce) {
+  .saver-orbit i { animation: none; }
+}
+@media (max-width: 767px) {
+  .os-desktop-icons.portfolio-shortcuts {
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    row-gap: 8px !important;
+  }
+  .portfolio-shortcuts button { grid-column: span 2; }
+  .portfolio-shortcuts button:nth-child(5) { grid-column: 2 / span 2; }
+  .portfolio-shortcuts button:nth-child(6) { grid-column: 4 / span 2; }
+  .portfolio-shortcuts button:nth-child(7) { grid-column: 6 / span 2; }
+  .portfolio-shortcuts button:nth-child(7) > div { background: #b4a46e !important; }
+}
+@media (min-width: 520px) and (max-width: 767px) {
+  .os-desktop-icons.portfolio-shortcuts { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+  .portfolio-shortcuts button:nth-child(n) { grid-column: auto; }
+}
+
+.brick-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border: 1px solid #536047;
+  border-radius: 5px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.brick-canvas:focus-visible { outline: 2px solid #d5bd7b; outline-offset: 3px; }
+
+/* The arcade occupies the viewport on desktop and phones. */
+#window-arcade {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  z-index: 4000 !important;
+  background: #20251e !important;
+}
+#window-arcade .os-window-bar {
+  height: 44px !important;
+  background: #2b3227 !important;
+  border-color: #536047 !important;
+  color: #e7ddc4;
+  cursor: default !important;
+  padding: 0 max(12px, env(safe-area-inset-left)) !important;
+}
+#window-arcade .os-window-bar button {
+  width: 26px !important;
+  height: 26px !important;
+  background: #414b39 !important;
+  color: #e7ddc4 !important;
+  border-color: #748166 !important;
+}
+#window-arcade .os-window-title { color: #e7ddc4 !important; }
+#window-arcade .tile-arcade {
+  min-height: calc(100dvh - 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.5vh, 24px);
+}
+#window-arcade .arcade-heading,
+#window-arcade .arcade-stats,
+#window-arcade .arcade-actions,
+#window-arcade .tile-arcade p {
+  width: min(100%, max(260px, calc((100dvh - 235px) * 1.5)));
+  max-width: 1200px;
+}
+#window-arcade .brick-canvas {
+  width: min(100%, max(260px, calc((100dvh - 235px) * 1.5)));
+  max-width: 1200px;
+}
+#window-arcade .arcade-actions { justify-content: center; }
+@media (max-height: 520px) {
+  #window-arcade .tile-arcade { padding: 6px; }
+  #window-arcade .arcade-heading h2 { font-size: 20px; }
+  #window-arcade .tile-arcade p { margin: 4px 0; }
+  #window-arcade .arcade-stats { margin-bottom: 5px; }
+  #window-arcade .arcade-stats > div { padding: 2px 8px; }
+  #window-arcade .arcade-actions { margin-top: 5px; }
+}
+
+.saver-ball {
+  position: absolute; top: 0; left: 0;
+  width: clamp(54px, 10vw, 100px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  will-change: transform;
+}
+.saver-ball > span, .saver-ball svg { display: block; width: 100%; height: 100%; }
+.saver-ball svg { filter: drop-shadow(0 5px 0 #10160f99); animation: baseball-spin 2.8s linear infinite; }
+@keyframes baseball-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .saver-ball svg { animation: none; } }
+.portfolio-saver { height: 100dvh; touch-action: manipulation; }
+.saver-caption { pointer-events: none; }

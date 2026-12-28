@@ -219,7 +219,7 @@ export default function AdminPage() {
   };
 
   return (
-    <main style={{ minHeight: "100vh", background: "#0a0a0a", color: "white", padding: "48px 24px", cursor: "auto" }}>
+    <main className="admin-page" style={{ minHeight: "100vh", background: "#0a0a0a", color: "white", padding: "48px 24px", cursor: "auto" }}>
       <div style={{ maxWidth: "760px", margin: "0 auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "40px" }}>
           <div>
@@ -313,7 +313,7 @@ export default function AdminPage() {
                 />
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 160px", gap: "16px" }}>
+              <div className="admin-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 160px", gap: "16px" }}>
                 <div>
                   <label style={labelStyle}>Cover Image URL (optional)</label>
                   <input

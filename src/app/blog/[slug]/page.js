@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedArticles } from "@/lib/published-articles";
 import ShareArticle from "../ShareArticle";
+import JournalShell from "../JournalShell";
 import styles from "../blog.module.css";
 
 const siteUrl = "https://dhruvdevelop.vercel.app";
@@ -36,17 +37,14 @@ export default async function ArticlePage({ params }) {
     author: { "@type": "Person", name: "Dhruv Shah", url: siteUrl },
   };
   return (
+    <JournalShell article>
     <main className={styles.page}>
       <article className={styles.article}>
-        <nav className={styles.nav} aria-label="Article navigation">
-          <Link className={styles.link} href="/">Portfolio</Link>
-          <Link className={styles.backButton} href="/blog">&#8592; Back to blog</Link>
-        </nav>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <p className={styles.kicker}>{article.topic}</p>
         <h1 className={styles.title}>{article.title}</h1>
         <p className={styles.intro}>{article.description}</p>
-        <p style={{ marginTop: 18, color: "#c5c0cd" }}>By Dhruv Shah</p>
+        <p style={{ marginTop: 18, color: "#625d51" }}>By Dhruv Shah</p>
         <ShareArticle url={url} title={article.title} />
         {article.sections.map((section) => (
           <section key={section.title} className={styles.section}>
@@ -65,5 +63,6 @@ export default async function ArticlePage({ params }) {
         </section>
       </article>
     </main>
+    </JournalShell>
   );
 }

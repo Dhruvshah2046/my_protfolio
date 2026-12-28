@@ -46,10 +46,10 @@ export default async function ProjectPage({ params }) {
     author: { "@type": "Person", name: "Dhruv Shah", url: siteUrl },
   };
   return (
-    <main style={{ maxWidth: 850, margin: "0 auto", padding: "64px 24px 100px", color: "#eee", lineHeight: 1.7 }}>
+    <main className="case-study-page" style={{ maxWidth: 850, margin: "0 auto", padding: "64px 24px 100px", color: "#eee", lineHeight: 1.7 }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" style={{ marginBottom: 40 }}>
-        <Link href="/#projects" style={{ color: "#83e6d6", textDecoration: "underline" }}>Portfolio projects</Link>
+        <Link href="/?workspace=projects" style={{ color: "#83e6d6", textDecoration: "underline" }}>Portfolio projects</Link>
       </nav>
       <article>
         <p style={{ color: "#83e6d6" }}>Project case study</p>

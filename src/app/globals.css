@@ -227,14 +227,6 @@ body::after {
     align-items: flex-start;
   }
 
-  /* Sections */
-  section {
-    padding-left: 24px !important;
-    padding-right: 24px !important;
-    padding-top: 80px !important;
-    padding-bottom: 80px !important;
-  }
-
   .section-inner {
     padding: 0;
   }
@@ -306,4 +298,170 @@ body::after {
 }
 .skill-item > span:first-child {
   transition: transform 0.2s ease, color 0.2s ease;
+}
+
+/* Responsive layouts for the desktop, documents and forms. */
+img, video, iframe { max-width: 100%; }
+input, select, textarea { min-width: 0; }
+.case-study-page, .admin-page, .os-window { overflow-wrap: anywhere; }
+.os-window > div { min-width: 0; }
+.os-window-title { min-width: 0; overflow: hidden; }
+.os-window-title > span { overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 919px) {
+  .os-system-bar { padding-inline: 12px !important; }
+  .os-dock {
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    gap: 6px !important;
+    padding: 6px 8px !important;
+    max-width: calc(100vw - 16px);
+  }
+  .os-dock button {
+    width: clamp(34px, 10.5vw, 42px) !important;
+    height: 42px !important;
+    flex: 0 0 auto;
+  }
+  .os-window { padding: 0 !important; }
+  .os-window-bar { flex: 0 0 36px; }
+  .os-window-title { white-space: nowrap; }
+  .finder-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  .finder-sidebar { scrollbar-width: thin; }
+  .finder-sidebar button { flex: 0 0 auto; white-space: nowrap; }
+  .os-preview-overlay { padding: 10px !important; }
+  .os-preview-window { height: calc(100dvh - 24px) !important; }
+  .os-preview-window > div:first-child { gap: 8px; min-height: 40px; height: auto !important; }
+  .os-preview-window > div:first-child > span { min-width: 0; }
+  .os-preview-window iframe { min-height: 0; }
+}
+@media (max-width: 600px) {
+  .os-form-grid, .admin-form-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .os-window input, .os-window textarea, .admin-page input, .admin-page textarea,
+  .admin-page select, .shell input, .shell select { font-size: 16px !important; }
+  .admin-page { padding: 24px 14px 48px !important; }
+  .admin-page form { padding: 18px !important; }
+  .case-study-page { padding: 32px 16px 64px !important; }
+  .case-study-page nav { overflow-wrap: anywhere; }
+  .case-study-page img { height: auto; }
+}
+@media (max-width: 360px) {
+  .os-version { display: none !important; }
+  .os-dock { gap: 4px !important; }
+}
+
+/* Keep the portrait wallpaper and the portfolio dock on phones. */
+@media (max-width: 767px) {
+  .os-system-bar, .os-dock { display: none !important; }
+  .os-desktop-icons.portfolio-shortcuts {
+    display: grid !important;
+    position: fixed !important;
+    top: auto !important;
+    bottom: max(16px, env(safe-area-inset-bottom)) !important;
+    left: 12px !important;
+    right: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px !important;
+    z-index: 40 !important;
+  }
+  .portfolio-shortcuts button {
+    width: 100% !important;
+    min-width: 0;
+    min-height: 46px;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    padding: 5px 6px;
+    border: 1px solid rgba(238, 221, 195, .25);
+    border-radius: 10px;
+    background: rgba(31, 42, 43, .9);
+  }
+  .portfolio-shortcuts button > div {
+    width: 30px !important;
+    height: 30px !important;
+    flex: 0 0 30px;
+    border: 0 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    color: #233631 !important;
+    background: #b8d8c2 !important;
+  }
+  .portfolio-shortcuts button:nth-child(2) > div { background: #e4bb77 !important; }
+  .portfolio-shortcuts button:nth-child(3) > div { background: #b0c8e0 !important; }
+  .portfolio-shortcuts button:nth-child(4) > div { background: #c6b5db !important; }
+  .portfolio-shortcuts button:nth-child(5) > div { background: #e0ab9c !important; }
+  .portfolio-shortcuts button:nth-child(6) > div { background: #a4cdd2 !important; }
+  .portfolio-shortcuts button > span {
+    padding: 0 !important;
+    background: transparent !important;
+    color: #f7eee0 !important;
+    font-size: 10px !important;
+    overflow-wrap: anywhere;
+  }
+  .os-window {
+    top: max(12px, env(safe-area-inset-top)) !important;
+    left: 12px !important;
+    right: 12px !important;
+    height: calc(100dvh - 24px - env(safe-area-inset-bottom) - env(safe-area-inset-top)) !important;
+  }
+  .finder-sidebar { align-items: center !important; padding: 6px 8px !important; }
+  .finder-sidebar > div, .finder-sidebar > button {
+    flex: 0 0 auto !important;
+    white-space: nowrap;
+  }
+  .finder-sidebar > button { min-height: 38px; }
+}
+@media (min-width: 520px) and (max-width: 767px) {
+  .os-desktop-icons.portfolio-shortcuts { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* Pocket-sized app shortcuts on the wallpaper. */
+@media (max-width: 767px) {
+  .os-desktop-icons.portfolio-shortcuts {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(20px, env(safe-area-inset-bottom)) !important;
+    gap: 4px !important;
+    align-items: start;
+  }
+  .portfolio-shortcuts button {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    width: 100% !important;
+    min-height: 48px;
+    padding: 3px 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #f2e7ce;
+  }
+  .portfolio-shortcuts button > div {
+    width: clamp(34px, 10vw, 48px) !important;
+    height: clamp(34px, 10vw, 48px) !important;
+    flex: 0 0 auto !important;
+    border: 1px solid #a18a60 !important;
+    border-radius: 12px !important;
+    box-shadow: inset 0 1px 0 #ffffff30, 0 3px 0 #211a16aa !important;
+    background: #879e80 !important;
+    color: #26372e !important;
+  }
+  .portfolio-shortcuts button:nth-child(2) > div { background: #bd925d !important; }
+  .portfolio-shortcuts button:nth-child(3) > div { background: #a8a98b !important; }
+  .portfolio-shortcuts button:nth-child(4) > div { background: #81999b !important; }
+  .portfolio-shortcuts button:nth-child(5) > div { background: #b28e78 !important; }
+  .portfolio-shortcuts button:nth-child(6) > div { background: #a69b75 !important; }
+  .portfolio-shortcuts button > span {
+    color: #f3e8d0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    font-size: clamp(8px, 2.3vw, 11px) !important;
+    text-shadow: 0 1px 3px #171712, 0 1px 2px #171712;
+    white-space: nowrap;
+  }
+  .portfolio-shortcuts button:focus-visible {
+    outline: 2px solid #e3c488;
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
 }

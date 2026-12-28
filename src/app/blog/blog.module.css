@@ -63,3 +63,106 @@
 }
 .backButton:hover { background: rgba(20,184,166,.2); color: #fff; }
 .backButton:focus-visible { outline: 2px solid #83e6d6; outline-offset: 3px; }
+
+/* Journal shares the portfolio desktop's system bar and paper windows. */
+.shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  color: #1b1a17;
+  padding: 64px 24px 90px;
+}
+.systemBar {
+  position: fixed;
+  z-index: 2000;
+  inset: 0 0 auto;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: rgba(245, 242, 235, .96);
+  border-bottom: 1.5px solid #1b1a17;
+  color: #1b1a17;
+  font: 11px 'JetBrains Mono', monospace;
+}
+.systemBrand, .systemBar nav { display: inline-flex; align-items: center; gap: 14px; }
+.systemBrand { gap: 7px; font-weight: 700; }
+.systemBrand span { width: 9px; height: 9px; border-radius: 2px; background: #0f766e; }
+.systemBrand small { opacity: .55; font-weight: 400; }
+.systemBar nav a { padding: 5px 0; }
+.systemBar nav a[aria-current="page"], .systemBar nav a:hover { color: #0f766e; }
+.journalWindow {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1.5px solid #1b1a17;
+  border-radius: 8px;
+  background: #f5f2eb;
+  box-shadow: 4px 4px 0 #1b1a17, 0 20px 45px rgba(0,0,0,.25);
+}
+.windowBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  background: #ebe6da;
+  border-bottom: 1.5px solid #1b1a17;
+  font: 600 11px 'JetBrains Mono', monospace;
+  white-space: nowrap;
+}
+.windowBack {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid #1b1a17;
+  border-radius: 4px;
+  background: #f5f2eb;
+  font-size: 15px;
+}
+.windowStripe {
+  flex: 1;
+  height: 9px;
+  background: repeating-linear-gradient(to bottom, rgba(27,26,23,.18) 0 1px, transparent 1px 3px);
+}
+.shell .page { width: 100%; padding: clamp(24px, 4vw, 48px); color: #1b1a17; }
+.shell .kicker, .shell .readLink, .shell .link { color: #0f766e; }
+.shell .title { margin: 10px 0 14px; font-size: clamp(34px, 5vw, 62px); }
+.shell .intro, .shell .card p, .shell .feature p:not(.kicker), .shell .section p { color: #514e43; }
+.shell .filters { margin: 26px 0 20px; }
+.shell .searchLabel { color: #514e43; }
+.shell .searchLabel input, .shell .searchLabel select {
+  background: #faf8f3;
+  border: 1px solid #a29c8e;
+  color: #1b1a17;
+  border-radius: 5px;
+}
+.shell .feature, .shell .card {
+  background: #faf8f3;
+  border: 1px solid #b5ae9e;
+  border-radius: 7px;
+  box-shadow: 2px 2px 0 #d4cdbd;
+}
+.shell .feature { padding: clamp(20px, 3vw, 34px); }
+.shell .art {
+  border-radius: 6px;
+  background: repeating-linear-gradient(0deg, #23352f 0 3px, #293f36 3px 4px);
+}
+.shell .art span { border-radius: 4px; background: #1b302a; color: #a7d8bf; }
+.shell .card:hover, .shell .feature:hover { border-color: #0f766e; }
+.shell .resultsHeading span { color: #625d51; }
+.shell .section { border-color: #c6bead; }
+.shell .share button, .shell .share a { color: #0f6159; background: #e5ede3; border-color: #91aa99; }
+.shell a:focus-visible, .shell button:focus-visible { outline: 2px solid #0f766e; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .shell { padding: 48px 10px 86px; }
+  .systemBar { padding: 0 10px; }
+  .systemBar nav { gap: 10px; }
+  .shell .page { padding: 20px 16px; }
+  .shell .windowStripe:last-child { display: none; }
+  .shell .searchLabel { flex: 1 1 100%; }
+}
