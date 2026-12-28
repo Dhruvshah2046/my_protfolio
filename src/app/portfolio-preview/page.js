@@ -12,7 +12,7 @@ export const metadata = {
     url: origin + "/portfolio-preview",
     title,
     description,
-    images: [{ url: origin + "/portfolio-desktop-preview-v2.png", width: 1200, height: 630, alt: "Dhruv Shah’s interactive portfolio desktop" }],
+    images: [{ url: origin + "/portfolio-desktop-preview-v3.png", width: 1200, height: 630, alt: "Dhruv Shah’s interactive portfolio desktop" }],
   },
 };
 

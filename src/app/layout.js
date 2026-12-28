@@ -51,7 +51,7 @@ export const metadata = {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: [{ url: `${siteUrl}/portfolio-desktop-preview-v2.png`, alt: "Dhruv Shah’s interactive portfolio desktop" }],
+    images: [{ url: `${siteUrl}/portfolio-desktop-preview-v3.png`, alt: "Dhruv Shah’s interactive portfolio desktop" }],
   },
 };
 
