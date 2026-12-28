@@ -45,13 +45,13 @@ export const metadata = {
     title: siteTitle,
     description: siteDescription,
     locale: "en_US",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Dhruv Shah — Full-Stack Developer and Creative Technologist" }],
+    images: [{ url: `${siteUrl}/portfolio-desktop-preview-v2.png`, width: 1200, height: 630, alt: "Dhruv Shah’s interactive portfolio desktop" }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: ["/twitter-image"],
+    images: [{ url: `${siteUrl}/portfolio-desktop-preview-v2.png`, alt: "Dhruv Shah’s interactive portfolio desktop" }],
   },
 };
 
