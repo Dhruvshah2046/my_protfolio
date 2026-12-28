@@ -6,6 +6,7 @@ import { unlockInterfaceAudio, playSaverBounce } from "./interfaceSound";
 import "./arcade.css";
 
 const IDLE_MS = 90000;
+const MOBILE_IDLE_MS = 29000;
 
 export function ScreenEffects({ idleEnabled, saverActive, onDismiss, onStart }) {
   const [loading, setLoading] = useState(false);
@@ -36,7 +37,9 @@ export function ScreenEffects({ idleEnabled, saverActive, onDismiss, onStart }) 
     if (!idleEnabled || saverActive) return;
     const activity = () => { lastActivity.current = Date.now(); };
     const timer = window.setInterval(() => {
-      if (!document.hidden && Date.now() - lastActivity.current >= IDLE_MS) {
+      const mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+      const idleLimit = mobile ? MOBILE_IDLE_MS : IDLE_MS;
+      if (!document.hidden && Date.now() - lastActivity.current >= idleLimit) {
         onStart();
         activity();
       }
