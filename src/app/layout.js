@@ -45,7 +45,7 @@ export const metadata = {
     title: siteTitle,
     description: siteDescription,
     locale: "en_US",
-    images: [{ url: `${siteUrl}/portfolio-desktop-preview-v2.png`, width: 1200, height: 630, alt: "Dhruv Shah’s interactive portfolio desktop" }],
+    images: [{ url: `${siteUrl}/portfolio-desktop-preview-v3.png`, width: 1200, height: 630, alt: "Dhruv Shah’s interactive portfolio desktop" }],
   },
   twitter: {
     card: "summary_large_image",
