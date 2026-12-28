@@ -14,23 +14,20 @@ const Footer = dynamic(() => import("@/components/Footer"));
 function SectionLabel({ label }) {
   return (
     <motion.div
-      initial={{ opacity: 0, x: -16 }}
-      whileInView={{ opacity: 1, x: 0 }}
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       style={{
         fontFamily: "'JetBrains Mono', monospace",
         fontSize: "11px",
-        letterSpacing: "0.15em",
-        color: "rgba(255,255,255,0.4)",
-        marginBottom: "32px",
-        display: "flex",
-        alignItems: "center",
-        gap: "8px",
+        letterSpacing: "0.2em",
+        textTransform: "uppercase",
+        color: "#14b8a6",
+        marginBottom: "18px",
       }}
     >
       {label}
-      <span style={{ color: "#14b8a6", fontWeight: 700 }}>/&gt;</span>
     </motion.div>
   );
 }
@@ -76,26 +73,19 @@ export default function HomePage({ blogSection }) {
   return (
     <main style={{ background: "#0a0a0a", minHeight: "100vh" }}>
       <style>{`
-        /* Force CSS update over HMR by including key responsive rules in the React tree */
-        .hero-section {
-          min-height: 100vh;
-          padding: 0 48px;
-          position: relative;
-          display: flex;
-          align-items: center;
-          overflow: hidden;
-        }
         .about-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 70px; align-items: start; }
-        .projects-grid { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; max-width: 1400px; margin: 0 auto; padding: 0 48px; }
-        .project-card-wrapper { flex-shrink: 0; display: flex; justify-content: center; padding: 0 12px; box-sizing: border-box; position: relative; }
         .stats-row { display: flex; gap: 40px; }
         
+        @media (max-width: 900px) {
+          .hero-grid { grid-template-columns: 1fr !important; gap: 48px !important; }
+          .project-case-row { grid-template-columns: 1fr !important; gap: 28px !important; }
+          .project-case-media { order: 1 !important; transform: none !important; }
+          .project-case-body { order: 2 !important; }
+        }
         @media (max-width: 768px) {
           section { padding-left: 24px !important; padding-right: 24px !important; padding-top: 80px !important; padding-bottom: 80px !important; }
-          .hero-section { min-height: auto; padding: 140px 24px 80px; align-items: flex-start; }
+          .hero-section { min-height: auto !important; padding: 120px 24px 72px !important; align-items: flex-start !important; }
           .about-grid { display: flex; flex-direction: column; gap: 40px; }
-          .projects-grid { flex-direction: column; padding: 0 24px; }
-          .project-card-wrapper { width: 100% !important; padding: 0 0 48px !important; margin-left: 0 !important; margin-top: 0 !important; }
           .stats-row { flex-wrap: wrap; gap: 24px; }
           .section-rail, .scroll-indicator { display: none !important; }
         }
@@ -131,7 +121,7 @@ export default function HomePage({ blogSection }) {
         </div>
 
         <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
-          <SectionLabel label="About" />
+          <SectionLabel label="02 — About" />
           <SectionHeading main="Who I am" italic="& what I do" />
 
           {/* about-grid toggles to block on mobile via CSS */}

@@ -1,39 +1,52 @@
 "use client";
 
-import { useRef, useState, useCallback, useEffect } from "react";
-import { motion, useScroll, useTransform, useSpring, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
-
-import { projects } from "@/data/projects";
+import { useRef, useState, useEffect } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  useMotionValue,
+  useMotionTemplate,
+  AnimatePresence,
+} from "framer-motion";
+import { ArrowUpRight, Eye, X } from "lucide-react";
 import Link from "next/link";
+import { projects } from "@/data/projects";
 
-/* ─── Brief Renderer ─── */
+const EASE = [0.22, 1, 0.36, 1];
+
+/* ─── Brief Renderer (Modal) ─── */
 function BriefRenderer({ sections }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
       {sections.map((section, i) => (
         <div key={i}>
-          <div style={{
-            fontFamily: "'JetBrains Mono', monospace",
-            fontSize: "10px",
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
-            color: "#14b8a6",
-            marginBottom: "10px",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-          }}>
+          <div
+            style={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: "10px",
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              color: "#14b8a6",
+              marginBottom: "10px",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+            }}
+          >
             <span style={{ color: "rgba(20,184,166,0.5)", fontSize: "9px" }}>▸</span>
             {section.title}
           </div>
-          <p style={{
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: "14.5px",
-            lineHeight: 1.75,
-            color: "rgba(255,255,255,0.58)",
-            margin: 0,
-          }}>
+          <p
+            style={{
+              fontFamily: "'Space Grotesk', sans-serif",
+              fontSize: "14.5px",
+              lineHeight: 1.75,
+              color: "rgba(245,244,238,0.62)",
+              margin: 0,
+            }}
+          >
             {section.body}
           </p>
         </div>
@@ -42,164 +55,271 @@ function BriefRenderer({ sections }) {
   );
 }
 
-/* ─── Tilt effect hook ─── */
-function useTilt(ref) {
-  const [transform, setTransform] = useState(
-    "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)"
-  );
-  const [glare, setGlare] = useState({ opacity: 0, rotate: 180 });
-
-  const onMove = useCallback((e) => {
-    if (!ref.current || window.innerWidth <= 1024) return;
-    const rect = ref.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    const rotateX = (0.5 - y) * 10;
-    const rotateY = (x - 0.5) * 10;
-    const angle = Math.atan2(
-      e.clientX - (rect.left + rect.width / 2),
-      -(e.clientY - (rect.top + rect.height / 2))
-    ) * (180 / Math.PI);
-    setTransform(`perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02,1.02,1.02)`);
-    setGlare({ opacity: 0.15, rotate: angle });
-  }, [ref]);
-
-  const onLeave = useCallback(() => {
-    setTransform("perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)");
-    setGlare({ opacity: 0, rotate: 180 });
-  }, []);
-
-  return { transform, glare, onMove, onLeave };
-}
-
-/* ─── Single Project Card ─── */
-function ProjectCard({ project, index, onSelect }) {
-  const ref = useRef(null);
-  const tiltRef = useRef(null);
+/* ─── Alternating Case-Study Row ─── */
+function ProjectRow({ project, index, onSelect }) {
+  const rowRef = useRef(null);
+  const mediaRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
-  const [hasPerspective, setHasPerspective] = useState(false);
 
-  useEffect(() => {
-    if (window.innerWidth > 1024) setHasPerspective(true);
-  }, []);
+  const spotX = useMotionValue(240);
+  const spotY = useMotionValue(160);
+  const spotlight = useMotionTemplate`radial-gradient(360px circle at ${spotX}px ${spotY}px, rgba(20, 184, 166, 0.16), transparent 70%)`;
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const parallaxOffset = index % 2 === 0 ? 40 : -40;
-  const y = useTransform(scrollYProgress, [0, 1], [parallaxOffset, -parallaxOffset]);
-  const smoothY = useSpring(y, { stiffness: 90, damping: 20 });
-  const { transform, glare, onMove, onLeave } = useTilt(tiltRef);
-  const isVertical = project.type === "v";
-  const imgAspect = isVertical ? "3/4" : "16/10";
+  const { scrollYProgress } = useScroll({
+    target: rowRef,
+    offset: ["start end", "end start"],
+  });
+  const rawY = useTransform(scrollYProgress, [0, 1], [24, -24]);
+  const smoothY = useSpring(rawY, { stiffness: 120, damping: 26 });
+
+  const isReversed = index % 2 === 1;
+  const cleanTitle = project.title.replace(/\n/g, " ");
+  const summary = project.briefSections?.[0]?.body || "";
+  const shortSummary =
+    summary.length > 210 ? `${summary.slice(0, 210).trimEnd()}…` : summary;
+
+  const handleMouseMove = (e) => {
+    if (!mediaRef.current) return;
+    const rect = mediaRef.current.getBoundingClientRect();
+    spotX.set(e.clientX - rect.left);
+    spotY.set(e.clientY - rect.top);
+  };
 
   return (
-    <motion.div
-      ref={ref}
-      className="project-card-wrapper"
-      style={{ width: project.colWidth, y: smoothY }}
-      initial={{ opacity: 0, x: -40 }}
-      whileInView={{ opacity: 1, x: 0, transition: { duration: 1.0, ease: [0.22, 1, 0.36, 1], delay: index * 0.08 } }}
-      viewport={{ once: true, margin: "-5%" }}
+    <motion.article
+      ref={rowRef}
+      className={`project-case-row ${isReversed ? "is-reversed" : ""}`}
+      initial={{ opacity: 0, y: 36 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.85, ease: EASE }}
+      style={{
+        display: "grid",
+        gridTemplateColumns: "1.12fr 0.88fr",
+        gap: "clamp(28px, 5vw, 64px)",
+        alignItems: "center",
+      }}
     >
-      <div
-        ref={tiltRef}
-        className="project-tilt-container view-trigger"
-        onMouseMove={(e) => { onMove(e); setIsHovered(true); }}
-        onMouseLeave={() => { onLeave(); setIsHovered(false); }}
+      {/* Media Card */}
+      <motion.div
+        ref={mediaRef}
+        className="project-case-media"
+        onMouseMove={handleMouseMove}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onClick={() => onSelect(project)}
         style={{
+          y: smoothY,
+          order: isReversed ? 2 : 1,
           position: "relative",
-          marginTop: `${project.mt}px`,
-          marginLeft: `${project.ml}px`,
-          width: "100%",
-          willChange: "transform",
-          transform,
-          transition: "transform 0.4s cubic-bezier(0.23,1,0.32,1)",
+          borderRadius: "18px",
+          overflow: "hidden",
+          background: "#131416",
+          border: isHovered
+            ? "1px solid rgba(20, 184, 166, 0.32)"
+            : "1px solid rgba(255, 255, 255, 0.08)",
           cursor: "pointer",
-          perspective: hasPerspective ? "1000px" : "none",
+          transition: "border-color 0.35s ease",
+          boxShadow: "0 24px 60px rgba(0, 0, 0, 0.45)",
         }}
       >
-        <div style={{ position: "relative", overflow: "hidden", borderRadius: "2px" }}>
-          <motion.div
-            onClick={() => onSelect(project)}
-            style={{ display: "block" }}
-            animate={{ scale: isHovered ? 1.05 : 1 }}
-            transition={{ duration: 0.6, ease: [0.33, 1, 0.68, 1] }}
-          >
-            <div style={{ width: "100%", aspectRatio: imgAspect, overflow: "hidden", background: "#141418" }}>
-              <img
-                src={project.img || "/images/sync-cover.png"}
-                alt={project.title.replace(/\n/g, " ")}
-                loading="lazy"
-                decoding="async"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  display: "block",
-                  transition: "filter 0.4s ease",
-                  filter: isHovered ? "brightness(1.1)" : "brightness(0.85)",
-                }}
-              />
-            </div>
-          </motion.div>
-          <div style={{
-            position: "absolute", inset: 0,
-            background: "linear-gradient(to top, rgba(0,0,0,0.45) 0%, transparent 50%)",
-            pointerEvents: "none",
-            opacity: isHovered ? 0 : 1,
-            transition: "opacity 0.4s ease",
-          }} />
+        <div style={{ width: "100%", aspectRatio: "16 / 10", overflow: "hidden", background: "#111214" }}>
+          <motion.img
+            src={project.img || "/images/sync-cover.png"}
+            alt={cleanTitle}
+            loading="lazy"
+            decoding="async"
+            animate={{ scale: isHovered ? 1.04 : 1 }}
+            transition={{ duration: 0.65, ease: EASE }}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+              filter: isHovered ? "brightness(1.04)" : "brightness(0.88)",
+              transition: "filter 0.4s ease",
+            }}
+          />
         </div>
 
-        <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", overflow: "hidden", pointerEvents: "none" }}>
-          <div style={{
-            position: "absolute", top: "50%", left: "50%", width: "150%", height: "150%",
-            backgroundImage: "radial-gradient(circle at center, rgba(255,255,255,0.1) 0%, transparent 70%)",
-            transform: `rotate(${glare.rotate}deg) translate(-50%, -50%)`,
-            opacity: glare.opacity,
+        {/* Cursor Spotlight */}
+        <motion.div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: spotlight,
+            opacity: isHovered ? 1 : 0,
             transition: "opacity 0.3s ease",
-          }} />
-        </div>
+            pointerEvents: "none",
+          }}
+        />
 
-        <div style={{ marginTop: "16px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-            <h3 style={{
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontWeight: 500,
-              fontSize: "clamp(15px, 1.6vw, 20px)",
-              letterSpacing: "-0.01em",
-              color: isHovered ? "white" : "rgba(255,255,255,0.65)",
-              lineHeight: 1.2, margin: 0, whiteSpace: "pre-line",
-              transition: "color 0.3s ease",
-            }}>
-              {project.title}
-            </h3>
-            <span style={{
+        {/* Subtle Bottom Vignette + Quick Preview Pill */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: "linear-gradient(to top, rgba(10,10,11,0.72) 0%, transparent 45%)",
+            pointerEvents: "none",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            bottom: "16px",
+            right: "16px",
+            padding: "8px 14px",
+            borderRadius: "999px",
+            background: "rgba(10, 10, 11, 0.78)",
+            backdropFilter: "blur(10px)",
+            border: "1px solid rgba(255, 255, 255, 0.12)",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: "10px",
+            letterSpacing: "0.12em",
+            textTransform: "uppercase",
+            color: "#f5f4ee",
+            opacity: isHovered ? 1 : 0.78,
+            transition: "opacity 0.3s ease",
+          }}
+        >
+          <Eye size={12} color="#5eead4" />
+          Preview
+        </div>
+      </motion.div>
+
+      {/* Editorial Narrative */}
+      <div className="project-case-body" style={{ order: isReversed ? 1 : 2 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            marginBottom: "14px",
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: "11px",
+              letterSpacing: "0.18em",
+              color: "#14b8a6",
+            }}
+          >
+            {project.num}
+          </span>
+          <span style={{ width: "24px", height: "1px", background: "rgba(255,255,255,0.14)" }} />
+          <span
+            style={{
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: "10px",
-              color: isHovered ? "#14b8a6" : "rgba(255,255,255,0.2)",
-              letterSpacing: "0.1em",
-              transition: "color 0.3s ease",
-              flexShrink: 0, marginLeft: "12px",
-            }}>
-              {project.num}
-            </span>
+              letterSpacing: "0.16em",
+              textTransform: "uppercase",
+              color: "rgba(245, 244, 238, 0.45)",
+            }}
+          >
+            {project.tech?.slice(0, 3).join(" • ")}
+          </span>
+        </div>
+
+        <h3
+          style={{
+            fontFamily: "'Space Grotesk', sans-serif",
+            fontWeight: 700,
+            fontSize: "clamp(26px, 3vw, 38px)",
+            lineHeight: 1.08,
+            letterSpacing: "-0.03em",
+            color: "#f5f4ee",
+            margin: "0 0 16px",
+          }}
+        >
+          {cleanTitle}
+        </h3>
+
+        <p
+          style={{
+            fontFamily: "'Space Grotesk', sans-serif",
+            fontSize: "15px",
+            lineHeight: 1.7,
+            color: "rgba(245, 244, 238, 0.56)",
+            margin: "0 0 24px",
+          }}
+        >
+          {shortSummary}
+        </p>
+
+        {/* Tech Pills */}
+        {Array.isArray(project.tech) && project.tech.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "28px" }}>
+            {project.tech.slice(0, 5).map((t) => (
+              <span
+                key={t}
+                style={{
+                  padding: "5px 12px",
+                  borderRadius: "999px",
+                  background: "rgba(255, 255, 255, 0.03)",
+                  border: "1px solid rgba(255, 255, 255, 0.08)",
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: "11px",
+                  color: "rgba(245, 244, 238, 0.68)",
+                }}
+              >
+                {t}
+              </span>
+            ))}
           </div>
+        )}
+
+        {/* Action Row */}
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "18px" }}>
+          <motion.button
+            type="button"
+            onClick={() => onSelect(project)}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 320, damping: 28 }}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "12px 22px",
+              borderRadius: "999px",
+              background: "#131416",
+              border: "1px solid rgba(255, 255, 255, 0.14)",
+              color: "#f5f4ee",
+              fontFamily: "'Space Grotesk', sans-serif",
+              fontSize: "13.5px",
+              fontWeight: 600,
+              cursor: "pointer",
+              boxShadow: "inset 0 -10px 20px -12px rgba(20, 184, 166, 0.5)",
+            }}
+          >
+            {project.demoUrl?.endsWith(".pdf") ? "Inspect Document" : "Launch Preview"}
+            <ArrowUpRight size={15} color="#5eead4" />
+          </motion.button>
+
           {project.slug && (
-            <Link href={`/projects/${project.slug}`} style={{ color: "#83e6d6", fontSize: "14px", display: "inline-block", marginTop: "10px", textDecoration: "underline" }}>
-              Read {project.title.replace(/\n/g, " ")} case study
+            <Link
+              href={`/projects/${project.slug}`}
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: "11px",
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+                color: "rgba(245, 244, 238, 0.55)",
+                textDecoration: "none",
+                borderBottom: "1px solid rgba(20, 184, 166, 0.35)",
+                paddingBottom: "3px",
+              }}
+            >
+              Case Study →
             </Link>
           )}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={isHovered ? { scaleX: 1 } : { scaleX: 0 }}
-            style={{ transformOrigin: "left" }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div style={{ height: "1px", background: "rgba(20,184,166,0.4)", marginTop: "10px" }} />
-          </motion.div>
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 }
 
@@ -209,7 +329,9 @@ function ProjectModal({ project, onClose }) {
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, []);
 
   return (
@@ -217,10 +339,12 @@ function ProjectModal({ project, onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
+      transition={{ duration: 0.35, ease: EASE }}
       style={{
-        position: "fixed", inset: 0, zIndex: 9999,
-        background: "rgba(10,10,10,0.95)",
+        position: "fixed",
+        inset: 0,
+        zIndex: 9999,
+        background: "rgba(10,10,11,0.94)",
         backdropFilter: "blur(20px)",
       }}
       className="project-modal-container"
@@ -229,10 +353,10 @@ function ProjectModal({ project, onClose }) {
         .project-modal-container { position: relative; }
         .project-modal-details { 
           position: absolute; top: 0; right: 0; bottom: 0; 
-          width: 400px; z-index: 500; 
-          background: #0a0a0a; border-left: 1px solid rgba(255,255,255,0.1); 
+          width: 420px; z-index: 500; 
+          background: #0d0e10; border-left: 1px solid rgba(255,255,255,0.08); 
           display: flex; flex-direction: column; 
-          box-shadow: -20px 0 50px rgba(0,0,0,0.5);
+          box-shadow: -20px 0 50px rgba(0,0,0,0.55);
         }
         @media (max-width: 1024px) {
           .project-modal-details { width: 100%; border-left: none; }
@@ -241,12 +365,18 @@ function ProjectModal({ project, onClose }) {
       `}</style>
 
       <div className="project-modal-iframe-container" style={{ position: "relative", width: "100%", height: "100%" }}>
-        <div style={{
-          position: "absolute", inset: 0, display: "flex",
-          alignItems: "center", justifyContent: "center",
-          fontFamily: "'JetBrains Mono', monospace",
-          fontSize: "12px", color: "rgba(255,255,255,0.4)",
-        }}>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: "12px",
+            color: "rgba(255,255,255,0.4)",
+          }}
+        >
           Loading environment...
         </div>
         <iframe
@@ -254,181 +384,195 @@ function ProjectModal({ project, onClose }) {
           title={project.title}
           style={{ position: "relative", zIndex: 2, width: "100%", height: "100%", border: "none", background: "white" }}
         />
-        
+
+        {/* Top-Right Close Button */}
+        <button
+          onClick={onClose}
+          aria-label="Close preview"
+          style={{
+            position: "absolute",
+            top: "20px",
+            right: "20px",
+            zIndex: 1000,
+            width: "44px",
+            height: "44px",
+            borderRadius: "50%",
+            background: "rgba(10,10,11,0.82)",
+            backdropFilter: "blur(10px)",
+            border: "1px solid rgba(255,255,255,0.16)",
+            color: "white",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+          }}
+        >
+          <X size={20} />
+        </button>
+
         {/* Toggle Button for Details */}
         <button
           onClick={() => setShowInfo(!showInfo)}
           style={{
             position: "absolute",
-            bottom: "32px",
-            right: "32px",
+            bottom: "28px",
+            right: "28px",
             zIndex: 1000,
-            padding: "16px 24px",
-            background: "rgba(10,10,10,0.8)",
-            backdropFilter: "blur(10px)",
+            padding: "13px 22px",
+            background: "rgba(10,10,11,0.86)",
+            backdropFilter: "blur(12px)",
             border: "1px solid rgba(20,184,166,0.4)",
-            borderRadius: "100px",
+            borderRadius: "999px",
             color: "white",
             fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: "14px",
+            fontSize: "13.5px",
             fontWeight: 600,
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
-            gap: "10px",
+            gap: "8px",
             boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
-            transition: "all 0.3s ease",
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.05)"; e.currentTarget.style.borderColor = "#14b8a6"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.borderColor = "rgba(20,184,166,0.4)"; }}
         >
-          {showInfo ? <X size={18} /> : "Project Info"}
-          {!showInfo && <span style={{ opacity: 0.6 }}>ℹ</span>}
+          {showInfo ? <X size={16} /> : "Project Brief"}
         </button>
-
       </div>
 
       <AnimatePresence>
         {showInfo && (
           <motion.div
             className="project-modal-details"
-            initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
-            transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-            style={{ background: "#0a0a0a", position: "absolute", top: 0, right: 0, bottom: 0 }}
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ duration: 0.45, ease: EASE }}
           >
-        <div className="mobile-handle" style={{
-          display: "none", width: "36px", height: "4px", 
-          background: "rgba(255,255,255,0.15)", borderRadius: "2px",
-          margin: "12px auto 0", flexShrink: 0
-        }} />
-        <div 
-          className="project-modal-header"
-          style={{
-            padding: "32px",
-            display: "flex", justifyContent: "space-between", alignItems: "flex-start",
-            borderBottom: "1px solid rgba(255,255,255,0.05)",
-            flexShrink: 0,
-          }}
-        >
-          <div style={{
-            fontFamily: "'JetBrains Mono', monospace",
-            fontSize: "10px", letterSpacing: "0.2em",
-            color: "#14b8a6", textTransform: "uppercase",
-          }}>
-            Project {project.num}
-          </div>
-          <button
-            onClick={onClose}
-            style={{
-              background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: "50%", width: "48px", height: "48px",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              color: "white", cursor: "pointer",
-              transition: "background 0.2s, transform 0.2s",
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.1)"; e.currentTarget.style.transform = "scale(1.05)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,255,255,0.05)"; e.currentTarget.style.transform = "scale(1)"; }}
-          >
-            <X size={24} />
-          </button>
-        </div>
-
-        <div 
-          className="project-modal-content"
-          style={{ padding: "clamp(24px, 4vw, 40px) clamp(20px, 3vw, 32px)", overflowY: "auto", flex: 1 }}
-        >
-          <h2 style={{
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: "clamp(28px, 2.6vw, 44px)",
-            fontWeight: 800, lineHeight: 1.1,
-            color: "white", marginBottom: "8px",
-            whiteSpace: "pre-line", letterSpacing: "-0.03em",
-          }}>
-            <a
-              href={project.demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ textDecoration: "none", color: "inherit", transition: "color 0.2s" }}
-              onMouseEnter={(e) => e.currentTarget.style.color = "#14b8a6"}
-              onMouseLeave={(e) => e.currentTarget.style.color = "inherit"}
+            <div
+              className="project-modal-header"
+              style={{
+                padding: "28px 32px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                borderBottom: "1px solid rgba(255,255,255,0.06)",
+                flexShrink: 0,
+              }}
             >
-              {project.title}
-            </a>
-          </h2>
-
-          {project.demoUrl && (
-            <div style={{ marginBottom: "32px" }}>
-              <a 
-                href={project.demoUrl} 
-                target="_blank" 
-                rel="noopener noreferrer"
+              <div
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  padding: "14px 28px",
-                  background: "#087f78",
-                  border: "none",
-                  borderRadius: "100px",
-                  fontFamily: "'Space Grotesk', sans-serif",
-                  fontSize: "14px",
-                  fontWeight: 700,
-                  color: "white",
-                  textDecoration: "none",
-                  transition: "all 0.3s cubic-bezier(0.23, 1, 0.32, 1)",
-                  boxShadow: "0 10px 25px rgba(20,184,166,0.4)",
-                }}
-                onMouseEnter={(e) => { 
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                  e.currentTarget.style.boxShadow = "0 15px 35px rgba(20,184,166,0.5)";
-                }}
-                onMouseLeave={(e) => { 
-                  e.currentTarget.style.transform = "translateY(0)";
-                  e.currentTarget.style.boxShadow = "0 10px 25px rgba(20,184,166,0.4)";
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: "10px",
+                  letterSpacing: "0.2em",
+                  color: "#14b8a6",
+                  textTransform: "uppercase",
                 }}
               >
-                {project.demoUrl.endsWith(".pdf") ? "Open Document" : "Visit Live Site"}
-                <span style={{ fontSize: "16px" }}>↗</span>
-              </a>
+                Project {project.num}
+              </div>
+              <button
+                onClick={onClose}
+                style={{
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  borderRadius: "50%",
+                  width: "40px",
+                  height: "40px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "white",
+                  cursor: "pointer",
+                }}
+              >
+                <X size={20} />
+              </button>
             </div>
-          )}
 
-          <div style={{ height: "1px", background: "rgba(20,184,166,0.15)", margin: "0 0 32px" }} />
-
-          <BriefRenderer sections={project.briefSections} />
-
-          <div style={{ marginTop: "40px" }}>
-            <div style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "10px", letterSpacing: "0.2em",
-              color: "rgba(255,255,255,0.3)", textTransform: "uppercase",
-              marginBottom: "16px",
-            }}>
-              Tech Stack
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-              {project.tech.map(t => (
-                <div key={t} style={{
-                  padding: "6px 14px",
-                  background: "rgba(20,184,166,0.1)",
-                  border: "1px solid rgba(20,184,166,0.3)",
-                  borderRadius: "100px",
+            <div
+              className="project-modal-content"
+              style={{ padding: "32px", overflowY: "auto", flex: 1 }}
+            >
+              <h2
+                style={{
                   fontFamily: "'Space Grotesk', sans-serif",
-                  fontSize: "13px", color: "rgba(255,255,255,0.8)",
-                }}>
-                  {t}
+                  fontSize: "clamp(24px, 2.4vw, 34px)",
+                  fontWeight: 700,
+                  lineHeight: 1.1,
+                  color: "#f5f4ee",
+                  marginBottom: "16px",
+                  letterSpacing: "-0.03em",
+                }}
+              >
+                {project.title.replace(/\n/g, " ")}
+              </h2>
+
+              {project.demoUrl && (
+                <div style={{ marginBottom: "28px" }}>
+                  <a
+                    href={project.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      padding: "12px 22px",
+                      background: "#0d9488",
+                      borderRadius: "999px",
+                      fontFamily: "'Space Grotesk', sans-serif",
+                      fontSize: "13.5px",
+                      fontWeight: 600,
+                      color: "white",
+                      textDecoration: "none",
+                    }}
+                  >
+                    {project.demoUrl.endsWith(".pdf") ? "Open Document" : "Visit Live Site"}
+                    <ArrowUpRight size={15} />
+                  </a>
                 </div>
-              ))}
+              )}
+
+              <div style={{ height: "1px", background: "rgba(255,255,255,0.08)", margin: "0 0 28px" }} />
+              <BriefRenderer sections={project.briefSections || []} />
+
+              <div style={{ marginTop: "36px" }}>
+                <div
+                  style={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: "10px",
+                    letterSpacing: "0.2em",
+                    color: "rgba(255,255,255,0.35)",
+                    textTransform: "uppercase",
+                    marginBottom: "14px",
+                  }}
+                >
+                  Tech Stack
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                  {(project.tech || []).map((t) => (
+                    <span
+                      key={t}
+                      style={{
+                        padding: "6px 12px",
+                        background: "rgba(20,184,166,0.08)",
+                        border: "1px solid rgba(20,184,166,0.25)",
+                        borderRadius: "999px",
+                        fontFamily: "'JetBrains Mono', monospace",
+                        fontSize: "12px",
+                        color: "rgba(245,244,238,0.85)",
+                      }}
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-          <div style={{ height: "48px" }} />
-        </div>
-      </motion.div>
-    )}
-  </AnimatePresence>
-</motion.div>
-);
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
 }
 
 /* ─── Main Section ─── */
@@ -448,9 +592,6 @@ export default function Projects() {
           img: row.img || "/images/sync-cover.png",
           href: "#",
           type: row.type === "v" ? "v" : "h",
-          colWidth: "45%",
-          mt: idx % 2 === 0 ? 60 : 120,
-          ml: idx % 2 === 0 ? 0 : 60,
           briefSections: [
             { title: "Overview", body: row.overview || `Live web project: ${row.title}` },
           ],
@@ -460,47 +601,92 @@ export default function Projects() {
         setAllProjects([...projects, ...dynamicProjects]);
       })
       .catch(() => {});
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
-    <section id="projects" style={{ position: "relative", padding: "140px 0 200px", overflow: "hidden", backgroundColor: "#0a0a0a" }}>
-      <div className="section-rail" style={{ position: "absolute", left: "24px", top: 0, bottom: 0, width: "1px", background: "linear-gradient(transparent, rgba(20,184,166,0.2) 15%, rgba(20,184,166,0.2) 85%, transparent)", pointerEvents: "none" }} />
-      <motion.div
-        className="section-rail"
-        initial={{ scale: 0, opacity: 0 }}
-        whileInView={{ scale: 1, opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, ease: "backOut" }}
-        style={{ position: "absolute", left: "17px", top: "140px", width: "15px", height: "15px", border: "1px solid rgba(20,184,166,0.6)", borderRadius: "50%", zIndex: 5 }}
-      >
-        <div style={{ position: "absolute", inset: "4px", background: "#087f78", borderRadius: "50%", boxShadow: "0 0 15px rgba(20,184,166,1)" }} />
-      </motion.div>
+    <section
+      id="projects"
+      style={{
+        position: "relative",
+        padding: "120px clamp(24px, 5vw, 64px) 150px",
+        overflow: "hidden",
+        backgroundColor: "#0a0a0b",
+      }}
+    >
+      {/* Atmospheric Section Glow */}
+      <div
+        style={{
+          position: "absolute",
+          top: "40px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "680px",
+          height: "260px",
+          background: "radial-gradient(ellipse, rgba(20, 184, 166, 0.1) 0%, transparent 70%)",
+          pointerEvents: "none",
+        }}
+      />
 
-      <div className="section-inner" style={{ maxWidth: "1280px", margin: "0 auto" }}>
+      <div style={{ maxWidth: "1280px", margin: "0 auto", position: "relative" }}>
         <motion.div
-          initial={{ opacity: 0, x: -16 }} whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }} transition={{ duration: 0.6 }}
-          style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", letterSpacing: "0.15em", color: "rgba(255,255,255,0.4)", marginBottom: "24px", display: "flex", alignItems: "center", gap: "8px" }}
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, ease: EASE }}
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: "11px",
+            letterSpacing: "0.2em",
+            textTransform: "uppercase",
+            color: "#14b8a6",
+            marginBottom: "18px",
+          }}
         >
-          Work <span style={{ color: "#14b8a6", fontWeight: 700 }}>/&gt;</span>
+          01 — Selected Work
         </motion.div>
 
         <motion.h2
-          initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }} transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1], delay: 0.1 }}
-          style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 400, fontSize: "clamp(22px, 4vw, 42px)", letterSpacing: "-0.03em", color: "rgba(255,255,255,0.6)", lineHeight: 1.2, marginBottom: "80px", maxWidth: "680px" }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, ease: EASE }}
+          style={{
+            fontFamily: "'Space Grotesk', sans-serif",
+            fontWeight: 700,
+            fontSize: "clamp(34px, 5.4vw, 76px)",
+            letterSpacing: "-0.04em",
+            color: "#f5f4ee",
+            lineHeight: 1.02,
+            marginBottom: "84px",
+            maxWidth: "820px",
+          }}
         >
-          Pushing boundaries through{" "}
-          <span style={{ color: "white" }}>digital experiences</span>{" "}
-          and engineering excellence.
+          Engineering{" "}
+          <span
+            style={{
+              fontFamily: "'Newsreader', serif",
+              fontStyle: "italic",
+              fontWeight: 300,
+              color: "rgba(245, 244, 238, 0.45)",
+            }}
+          >
+            meets craft.
+          </span>
         </motion.h2>
-      </div>
 
-      <div className="projects-grid">
-        {allProjects.map((project, i) => (
-          <ProjectCard key={`${project.num}-${project.title}`} project={project} index={i} onSelect={setSelectedProject} />
-        ))}
+        <div style={{ display: "flex", flexDirection: "column", gap: "clamp(64px, 9vw, 120px)" }}>
+          {allProjects.map((project, i) => (
+            <ProjectRow
+              key={`${project.num}-${project.title}`}
+              project={project}
+              index={i}
+              onSelect={setSelectedProject}
+            />
+          ))}
+        </div>
       </div>
 
       <AnimatePresence>

@@ -156,16 +156,17 @@ export default function Contact() {
       <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
         {/* Section label */}
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           style={{
             fontFamily: "'JetBrains Mono', monospace",
-            fontSize: "10px", letterSpacing: "0.25em",
-            textTransform: "uppercase", color: "#14b8a6", marginBottom: "60px",
+            fontSize: "11px", letterSpacing: "0.2em",
+            textTransform: "uppercase", color: "#14b8a6", marginBottom: "48px",
           }}
         >
-          Contact /&gt;
+          04 — Contact
         </motion.div>
 
         <div className="contact-grid">
