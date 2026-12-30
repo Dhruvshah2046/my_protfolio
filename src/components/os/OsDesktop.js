@@ -14,6 +14,7 @@ import {
   X,
   ArrowUpRight,
   Gamepad2,
+  Settings,
 } from "lucide-react";
 import OsWindow from "./OsWindow"; import PixelIcon from "./PixelIcon";
 import PixelWorldWallpaper from "./PixelWorldWallpaper";
@@ -26,6 +27,9 @@ import {
   StackApp,
   MailApp,
 } from "./OsApps";
+import OsTaskbar from "./OsTaskbar";
+import PrivacyNotice from "./PrivacyNotice";
+import OsSettingsApp, { DEFAULT_SETTINGS, WALLPAPERS } from "./SettingsApp";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -37,15 +41,44 @@ const desktopIcons = [
   { id: "journal", label: "Journal.app", icon: BookOpen },
   { id: "mail", label: "Mail.app", icon: Mail },
   { id: "arcade", label: "Arcade", icon: Gamepad2 },
+  { id: "settings", label: "Settings", icon: Settings },
 ];
+
+const taskbarApps = [
+  { id: "projects", title: "Projects", iconKey: "projects", accent: "#ffd35a", pinned: true },
+  { id: "about", title: "About", iconKey: "about", accent: "#38bdf8", pinned: true },
+  { id: "mail", title: "Mail", iconKey: "contact", accent: "#4ee1d6", pinned: true },
+  { id: "settings", title: "Settings", iconKey: "settings", accent: "#9aa3b8", pinned: true },
+  { id: "welcome", title: "Dhruv.sys", iconKey: "terminal", accent: "#4ee1d6" },
+  { id: "stack", title: "Stack", iconKey: "stack", accent: "#2dd4bf" },
+  { id: "journal", title: "Journal", iconKey: "blog", accent: "#a78bfa" },
+  { id: "arcade", title: "Arcade", iconKey: "game", accent: "#ff6f9c" },
+];
+const SETTINGS_KEY = "portfolio-settings";
 
 export default function OsDesktop({ blogSection }) {
   const constraintsRef = useRef(null);
-  const [isDark, setIsDark] = useState(false);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [minimized, setMinimized] = useState([]);
+  const [maximized, setMaximized] = useState([]);
+  const isDark = settings.theme === "dark";
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+      setSettings({ ...DEFAULT_SETTINGS, ...stored });
+    } catch {}
+    setSettingsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+  }, [settings, settingsLoaded]);
   const [isMobile, setIsMobile] = useState(false);
   const [clock, setClock] = useState("");
   const [previewProject, setPreviewProject] = useState(null);
-  const [showBlogDrawer, setShowBlogDrawer] = useState(false);
   const [saverActive, setSaverActive] = useState(false);
   const previousFocus = useRef(null);
   const startSaver = useCallback(() => {
@@ -97,6 +130,7 @@ export default function OsDesktop({ blogSection }) {
 
   const openWindow = useCallback((id) => {
     setOpenWindows((prev) => window.innerWidth < 920 ? [id] : (prev.includes(id) ? prev : [...prev, id]));
+    setMinimized((prev) => prev.filter((w) => w !== id));
     setZOrder((prev) => [...prev.filter((w) => w !== id), id]);
   }, []);
 
@@ -109,10 +143,24 @@ export default function OsDesktop({ blogSection }) {
 
   const closeWindow = (id) => {
     setOpenWindows((prev) => prev.filter((w) => w !== id));
+    setMinimized((prev) => prev.filter((w) => w !== id));
+    setMaximized((prev) => prev.filter((w) => w !== id));
   };
 
-  const activeId = zOrder[zOrder.length - 1];
+  const minimizeWindow = (id) => setMinimized((prev) => prev.includes(id) ? prev : [...prev, id]);
+  const toggleMaximize = (id) => {
+    focusWindow(id);
+    setMaximized((prev) => prev.includes(id) ? prev.filter((w) => w !== id) : [...prev, id]);
+  };
 
+  // The front window is the highest one that is open and not minimised.
+  const activeId = [...zOrder].reverse().find((id) => openWindows.includes(id) && !minimized.includes(id)) || null;
+
+  // Taskbar click: open, restore, bring to front, or minimise if already in front.
+  const selectFromTaskbar = (id) => {
+    if (activeId === id) minimizeWindow(id);
+    else openWindow(id);
+  };
   const desktopBg = isDark ? "#0E0F0E" : "#E5E0D5";
   const dotColor = isDark ? "rgba(236, 233, 223, 0.08)" : "rgba(27, 26, 23, 0.11)";
   const barBg = isDark ? "rgba(20, 21, 19, 0.92)" : "rgba(245, 242, 235, 0.92)";
@@ -180,7 +228,22 @@ export default function OsDesktop({ blogSection }) {
       subtitle: "Play",
       width: "540px",
       initialPos: { x: 260, y: 100 },
-      render: () => <TileArcade paused={saverActive} />,
+      render: () => <TileArcade paused={saverActive || minimized.includes("arcade")} />,
+    },
+    {
+      id: "settings",
+      title: "Settings",
+      subtitle: "Preferences",
+      width: "560px",
+      initialPos: { x: 220, y: 70 },
+      render: () => (
+        <OsSettingsApp
+          settings={settings}
+          onChangeSettings={setSettings}
+          onPreviewScreensaver={startSaver}
+          onReset={() => setSettings(DEFAULT_SETTINGS)}
+        />
+      ),
     },
   ];
 
@@ -188,7 +251,7 @@ export default function OsDesktop({ blogSection }) {
     <div
       onClickCapture={(event) => {
         const target = event.target instanceof Element ? event.target.closest("button, a[href], [role='button']") : null;
-        if (target && !target.matches(":disabled, [aria-disabled='true']")) playInterfaceClick();
+        if (settings.sound && target && !target.matches(":disabled, [aria-disabled='true']")) playInterfaceClick();
       }}
       style={{
         minHeight: "100vh",
@@ -202,7 +265,15 @@ export default function OsDesktop({ blogSection }) {
         transition: "background-color 0.3s ease, color 0.3s ease",
       }}
     >
-      <ScreenEffects idleEnabled saverActive={saverActive} onStart={startSaver} onDismiss={dismissSaver} />
+      <ScreenEffects
+        idleEnabled={settings.screensaver !== "off"}
+        saverActive={saverActive}
+        saverType={settings.screensaver === "off" ? "baseball" : settings.screensaver}
+        delaySeconds={settings.saverDelay}
+        sound={settings.sound}
+        onStart={startSaver}
+        onDismiss={dismissSaver}
+      />
       <style>{`
         @media (max-width: 919px) {
           .finder-layout { grid-template-columns: 1fr !important; }
@@ -213,7 +284,11 @@ export default function OsDesktop({ blogSection }) {
       `}</style>
 
       {/* Live Pixel-Art Developer -> Pipeline -> Globe Wallpaper */}
-      <PixelWorldWallpaper onOpenWindow={openWindow} />
+      {settings.wallpaper === "live" ? (
+        <PixelWorldWallpaper onOpenWindow={openWindow} />
+      ) : (
+        <div aria-hidden="true" style={{ position: "fixed", inset: 0, background: (WALLPAPERS.find((w) => w.id === settings.wallpaper) || WALLPAPERS[1]).css }} />
+      )}
 
       {/* Top System Menu Bar */}
       <header
@@ -289,7 +364,7 @@ export default function OsDesktop({ blogSection }) {
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
           <button
             type="button"
-            onClick={() => setIsDark((d) => !d)}
+            onClick={() => setSettings((prev) => ({ ...prev, theme: prev.theme === "dark" ? "light" : "dark" }))}
             aria-label="Toggle OS theme"
             style={{
               display: "inline-flex",
@@ -404,13 +479,16 @@ export default function OsDesktop({ blogSection }) {
                 width={cfg.width}
                 initialPos={cfg.initialPos}
                 zIndex={zIndex}
+                isMinimized={minimized.includes(cfg.id)}
+                isMaximized={maximized.includes(cfg.id)}
+                onToggleMaximize={() => toggleMaximize(cfg.id)}
                 isActive={activeId === cfg.id}
                 isDark={isDark}
                 isMobile={isMobile}
                 dragConstraintsRef={constraintsRef}
                 onFocus={() => focusWindow(cfg.id)}
                 onClose={() => closeWindow(cfg.id)}
-                onMinimize={() => closeWindow(cfg.id)}
+                onMinimize={() => minimizeWindow(cfg.id)}
               >
                 {cfg.render()}
               </OsWindow>
@@ -420,68 +498,13 @@ export default function OsDesktop({ blogSection }) {
 
       </main>
 
-      {/* Bottom Classic Dock */}
-      <div
-        className="os-dock"
-        style={{
-          position: "fixed",
-          bottom: "14px",
-          left: "50%",
-          transform: "translateX(-50%)",
-          zIndex: 2000,
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          padding: "7px 12px",
-          borderRadius: "10px",
-          background: barBg,
-          backdropFilter: "blur(12px)",
-          border: `1.5px solid ${border}`,
-          boxShadow: isDark ? "3px 3px 0px #000" : "3px 3px 0px #1B1A17",
-        }}
-      >
-        {desktopIcons.map(({ id, label, icon: Icon }) => {
-          const isOpen = openWindows.includes(id);
-          return (
-            <motion.button
-              key={id}
-              type="button"
-              whileHover={{ y: -4 }}
-              whileTap={{ scale: 0.94 }}
-              onClick={() => openWindow(id)}
-              title={label}
-              aria-label={label}
-              style={{
-                position: "relative",
-                width: "38px",
-                height: "38px",
-                borderRadius: "7px",
-                border: `1px solid ${isOpen ? accent : border}`,
-                background: isOpen ? (isDark ? "#232521" : "#FFFDF8") : "transparent",
-                color: isOpen ? accent : ink,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              }}
-            >
-              <PixelIcon id={desktopIcons.find((d) => d.icon === Icon)?.id} fallback={<Icon size={17} />} />
-              {isOpen && !isMobile && (
-                <span
-                  style={{
-                    position: "absolute",
-                    bottom: "-5px",
-                    width: "4px",
-                    height: "4px",
-                    borderRadius: "50%",
-                    background: accent,
-                  }}
-                />
-              )}
-            </motion.button>
-          );
-        })}
-      </div>
+      <OsTaskbar
+        apps={taskbarApps}
+        openIds={openWindows}
+        activeId={activeId}
+        onSelect={selectFromTaskbar}
+      />
+      <PrivacyNotice />
 
       {/* Live Preview Modal */}
       <AnimatePresence>
@@ -562,50 +585,6 @@ export default function OsDesktop({ blogSection }) {
         )}
       </AnimatePresence>
 
-      {/* Journal Drawer */}
-      <AnimatePresence>
-        {showBlogDrawer && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShowBlogDrawer(false)}
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 4000,
-              background: "rgba(15, 15, 13, 0.72)",
-              display: "flex",
-              justifyContent: "flex-end",
-            }}
-          >
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.35, ease: EASE }}
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                width: "min(680px, 100vw)",
-                height: "100%",
-                background: "#0a0a0a",
-                overflowY: "auto",
-                borderLeft: "2px solid #1B1A17",
-              }}
-            >
-              <div style={{ padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", color: "#2DD4BF" }}>
-                  Journal.md
-                </span>
-                <button type="button" onClick={() => setShowBlogDrawer(false)} style={{ color: "#FFF", cursor: "pointer" }}>
-                  <X size={18} />
-                </button>
-              </div>
-              {blogSection}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

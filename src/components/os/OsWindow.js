@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { X, Minus, ArrowLeft } from "lucide-react";
+import { X, Minus, ArrowLeft, Maximize2, Minimize2 } from "lucide-react";
 
 const SPRING = { type: "spring", stiffness: 320, damping: 30 };
 
@@ -15,6 +15,9 @@ export default function OsWindow({
   onFocus,
   onClose,
   onMinimize,
+  onToggleMaximize,
+  isMinimized = false,
+  isMaximized = false,
   initialPos = { x: 0, y: 0 },
   width = "640px",
   maxHeight = "76vh",
@@ -39,13 +42,13 @@ export default function OsWindow({
     <motion.section
       id={`window-${id}`}
       className="os-window"
-      drag={!isMobile && id !== "arcade"}
+      drag={!isMobile && !isMaximized && id !== "arcade"}
       dragMomentum={false}
       dragElastic={0.04}
       dragConstraints={dragConstraintsRef}
       onPointerDown={onFocus}
       initial={{ opacity: 0, scale: 0.96, y: 16 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
+      animate={isMaximized ? { opacity: 1, scale: 1, x: 0, y: 0 } : { opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95, y: 12 }}
       transition={SPRING}
       style={{
@@ -63,9 +66,13 @@ export default function OsWindow({
         border: `1.5px solid ${border}`,
         borderRadius: "8px",
         boxShadow: isActive ? shadow : isDark ? "2px 2px 0px #000" : "2px 2px 0px #1B1A17",
-        display: "flex",
+        display: isMinimized ? "none" : "flex",
         flexDirection: "column",
         overflow: "hidden",
+        ...(isMaximized && !isMobile ? {
+          left: 0, top: 34, width: "100vw", maxWidth: "none",
+          height: "calc(100dvh - 34px - var(--os-taskbar-h, 54px))", maxHeight: "none", borderRadius: 0,
+        } : null),
       }}
     >
       {/* Classic OS Title Bar */}
@@ -94,8 +101,8 @@ export default function OsWindow({
             }}
             aria-label={isMobile ? "Back to home" : `Close ${title}`}
             style={{
-              width: "14px",
-              height: "14px",
+              width: "18px",
+              height: "18px",
               borderRadius: "3px",
               border: `1.5px solid ${border}`,
               background: isDark ? "#2A2924" : "#F5F2EB",
@@ -109,7 +116,7 @@ export default function OsWindow({
           >
             {isMobile ? <ArrowLeft size={16} /> : <X size={9} strokeWidth={2.5} />}
           </button>
-          {!isMobile && id !== "arcade" && onMinimize && (
+          {!isMobile && onMinimize && (
             <button
               type="button"
               onClick={(e) => {
@@ -118,8 +125,8 @@ export default function OsWindow({
               }}
               aria-label={`Minimize ${title}`}
               style={{
-                width: "14px",
-                height: "14px",
+                width: "18px",
+                height: "18px",
                 borderRadius: "3px",
                 border: `1.5px solid ${border}`,
                 background: isDark ? "#2A2924" : "#F5F2EB",
@@ -132,6 +139,23 @@ export default function OsWindow({
               }}
             >
               <Minus size={9} strokeWidth={2.5} />
+            </button>
+          )}
+          {!isMobile && onToggleMaximize && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleMaximize();
+              }}
+              aria-label={isMaximized ? `Restore ${title}` : `Maximise ${title}`}
+              style={{
+                width: "18px", height: "18px", borderRadius: "3px", border: `1.5px solid ${border}`,
+                background: isDark ? "#2A2924" : "#F5F2EB", color: ink, display: "flex",
+                alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0,
+              }}
+            >
+              {isMaximized ? <Minimize2 size={8} strokeWidth={2.5} /> : <Maximize2 size={8} strokeWidth={2.5} />}
             </button>
           )}
         </div>

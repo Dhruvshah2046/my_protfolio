@@ -164,7 +164,7 @@
 .portfolio-saver { height: 100dvh; touch-action: manipulation; }
 .saver-caption { pointer-events: none; }
 :root {
-  --os-taskbar-h: 54px;
+  --os-taskbar-h: 62px;
 }
 
 .os-desktop-workspace {
@@ -356,4 +356,33 @@
   .os-start-btn {
     padding: 0 8px;
   }
+}
+
+/* Taskbar states: active = lit with a long line, sleeping = grey with a dot, closed = plain */
+.os-taskbar-wrap.os-taskbar-wrap { z-index: 2000; }
+/* Compact centred dock */
+.os-taskbar-wrap .os-taskbar { width: max-content; max-width: calc(100vw - 16px); height: calc(var(--os-taskbar-h) - 8px); margin: 0 auto 8px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 14px; gap: 6px; }
+.os-taskbar .os-task-btn { width: 46px; flex: 0 0 46px; justify-content: center; padding: 0; }
+@media (min-width: 768px) and (max-width: 919px) {
+  .os-desktop-icons.portfolio-shortcuts { display: flex !important; }
+}
+.os-task-btn.is-open:not(.is-focused) .os-app-icon { filter: grayscale(1); opacity: .6; }
+.os-task-btn.is-open:not(.is-focused) .os-task-btn__label { color: #94a3b8; }
+.os-task-btn.is-open:not(.is-focused) .os-task-btn__dot { width: 4px; height: 4px; background: #94a3b8; }
+.os-task-btn.is-minimized { opacity: 1; }
+.os-app-icon .pixel-icon { width: 80%; height: 80%; }
+
+.privacy-notice {
+  position: fixed; right: 12px; bottom: calc(var(--os-taskbar-h) + 12px); z-index: 3000;
+  display: flex; align-items: center; gap: 12px; max-width: min(380px, calc(100vw - 24px));
+  padding: 12px 14px; border-radius: 10px; background: #0f172a; color: #e2e8f0;
+  border: 1px solid #475569; box-shadow: 0 14px 30px rgba(0,0,0,.45); font-size: 12px; line-height: 1.5;
+}
+.privacy-notice a { color: #4ee1d6; text-decoration: underline; }
+.privacy-notice button { padding: 8px 12px; border-radius: 7px; background: #f8fafc; color: #0f172a; font-weight: 700; cursor: pointer; }
+
+@media (max-width: 767px) {
+  .os-taskbar-wrap.os-taskbar-wrap { display: none; }
+  .os-desktop-icons.portfolio-shortcuts.portfolio-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .privacy-notice { top: 44px; bottom: auto; left: 12px; }
 }

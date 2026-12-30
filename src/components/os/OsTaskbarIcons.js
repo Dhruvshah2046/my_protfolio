@@ -82,7 +82,7 @@ function LineIconBadge({
   );
 }
 
-const PIXEL_IDS = { about: 'about', projects: 'projects', terminal: 'welcome', blog: 'journal', contact: 'mail', game: 'arcade' };
+const PIXEL_IDS = { about: 'about', projects: 'projects', terminal: 'welcome', blog: 'journal', contact: 'mail', game: 'arcade', stack: 'stack', settings: 'settings' };
 
 export function AppIconBadge(props) {
   const { iconKey, size = 36, active = false, running = false, accent = '#38bdf8' } = props;

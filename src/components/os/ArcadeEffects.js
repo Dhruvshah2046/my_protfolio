@@ -5,10 +5,8 @@ import { BOARD_W, BOARD_H, createGame, movePaddle, stepGame, drawGame } from "./
 import { unlockInterfaceAudio, playSaverBounce } from "./interfaceSound";
 import "./arcade.css";
 
-const IDLE_MS = 90000;
-const MOBILE_IDLE_MS = 90000;
 
-export function ScreenEffects({ idleEnabled, saverActive, onDismiss, onStart }) {
+export function ScreenEffects({ idleEnabled, saverActive, saverType = "baseball", delaySeconds = 90, sound = true, onDismiss, onStart }) {
   const [loading, setLoading] = useState(false);
   const lastActivity = useRef(0);
 
@@ -37,36 +35,28 @@ export function ScreenEffects({ idleEnabled, saverActive, onDismiss, onStart }) 
     if (!idleEnabled || saverActive) return;
     const activity = () => { lastActivity.current = Date.now(); };
     const timer = window.setInterval(() => {
-      const mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-      const idleLimit = mobile ? MOBILE_IDLE_MS : IDLE_MS;
-      if (!document.hidden && Date.now() - lastActivity.current >= idleLimit) {
+      // Do not start while someone is using an embedded preview.
+      if (document.activeElement?.tagName === "IFRAME") activity();
+      if (!document.hidden && Date.now() - lastActivity.current >= delaySeconds * 1000) {
         onStart();
         activity();
       }
     }, 1000);
-    let blurTimer;
-    const blur = () => { if (!window.matchMedia("(pointer: coarse)").matches) blurTimer = window.setTimeout(onStart, 5000); };
-    const focus = () => {
-      clearTimeout(blurTimer);
-      activity();
-    };
-    window.addEventListener("blur", blur);
+    const focus = () => activity();
     window.addEventListener("focus", focus);
     window.addEventListener("pointermove", activity, { passive: true });
     window.addEventListener("pointerdown", activity, { passive: true });
     window.addEventListener("keydown", activity);
-    window.addEventListener("scroll", activity, { passive: true });
+    window.addEventListener("scroll", activity, { passive: true, capture: true });
     return () => {
       clearInterval(timer);
-      clearTimeout(blurTimer);
-      window.removeEventListener("blur", blur);
       window.removeEventListener("focus", focus);
       window.removeEventListener("pointermove", activity);
       window.removeEventListener("pointerdown", activity);
       window.removeEventListener("keydown", activity);
-      window.removeEventListener("scroll", activity);
+      window.removeEventListener("scroll", activity, true);
     };
-  }, [idleEnabled, saverActive, onStart]);
+  }, [idleEnabled, saverActive, onStart, delaySeconds]);
 
   useEffect(() => {
     if (!saverActive) return;
@@ -95,11 +85,72 @@ export function ScreenEffects({ idleEnabled, saverActive, onDismiss, onStart }) 
       <div className="boot-progress"><i /></div>
       <small>Starting workspace</small>
     </div>}
-    {saverActive && <ScreensaverVisual onDismiss={onDismiss} />}
+    {saverActive && (saverType === "baseball"
+      ? <ScreensaverVisual onDismiss={onDismiss} sound={sound} />
+      : <CanvasSaver type={saverType} onDismiss={onDismiss} />)}
   </>;
 }
 
-export function ScreensaverVisual({ onDismiss }) {
+function CanvasSaver({ type, onDismiss }) {
+  const canvas = useRef(null);
+
+  useEffect(() => {
+    const el = canvas.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx) return;
+    const width = (el.width = window.innerWidth);
+    const height = (el.height = window.innerHeight);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const stars = Array.from({ length: 220 }, () => ({ x: Math.random() - .5, y: Math.random() - .5, z: Math.random() }));
+    const drops = Array.from({ length: Math.ceil(width / 16) }, () => Math.random() * -40);
+    const logo = { x: 40, y: 80, vx: 2.2, vy: 1.8, hue: 170 };
+    let frame, last = 0;
+    ctx.fillStyle = "#05070d";
+    ctx.fillRect(0, 0, width, height);
+    const paint = (now) => {
+      if (!still) frame = requestAnimationFrame(paint);
+      if (now - last < 33) return;
+      last = now;
+      ctx.fillStyle = type === "code" ? "rgba(5,7,13,.14)" : "#05070d";
+      ctx.fillRect(0, 0, width, height);
+      if (type === "stars") {
+        for (const star of stars) {
+          star.z -= .006;
+          if (star.z <= .02) star.z = 1;
+          const size = (1 - star.z) * 3 + .5;
+          ctx.fillStyle = "#fff8e7";
+          ctx.fillRect(width / 2 + (star.x / star.z) * width / 2, height / 2 + (star.y / star.z) * height / 2, size, size);
+        }
+      } else if (type === "code") {
+        ctx.font = "15px monospace";
+        ctx.fillStyle = "#4ee1d6";
+        drops.forEach((row, i) => {
+          ctx.fillText("01<>{}[]/=+*"[Math.floor(Math.random() * 13)], i * 16, row * 16);
+          drops[i] = row * 16 > height && Math.random() > .97 ? 0 : row + 1;
+        });
+      } else {
+        ctx.font = "bold 34px monospace";
+        const w = ctx.measureText("Dhruv\u2019s OS").width;
+        logo.x += logo.vx;
+        logo.y += logo.vy;
+        if (logo.x <= 0 || logo.x + w >= width) { logo.vx *= -1; logo.hue += 55; }
+        if (logo.y <= 34 || logo.y >= height) { logo.vy *= -1; logo.hue += 55; }
+        ctx.fillStyle = `hsl(${logo.hue} 80% 65%)`;
+        ctx.fillText("Dhruv\u2019s OS", logo.x, logo.y);
+      }
+    };
+    frame = requestAnimationFrame(paint);
+    return () => cancelAnimationFrame(frame);
+  }, [type]);
+
+  return (
+    <button autoFocus type="button" className="portfolio-saver" onClick={onDismiss} aria-label="Dismiss screensaver">
+      <canvas ref={canvas} style={{ display: "block", width: "100%", height: "100%" }} aria-hidden="true" />
+    </button>
+  );
+}
+
+export function ScreensaverVisual({ onDismiss, sound = true }) {
   const stage = useRef(null);
   const packet = useRef(null);
   const face = useRef(null);
@@ -130,7 +181,7 @@ export function ScreensaverVisual({ onDismiss }) {
         hit = true;
       }
       if (hit && maxX && maxY) {
-        playSaverBounce();
+        if (sound) playSaverBounce();
         face.current?.animate([{ transform: "scale(1)" }, { transform: "scale(.82, 1.12)" }, { transform: "scale(1)" }], { duration: 220 });
       }
       sprite.style.transform = `translate(${x}px, ${y}px)`;
@@ -138,7 +189,7 @@ export function ScreensaverVisual({ onDismiss }) {
     };
     frame = requestAnimationFrame(paint);
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [sound]);
 
   return <button ref={stage} autoFocus type="button" className="portfolio-saver" onClick={onDismiss}
     aria-label="Dismiss screensaver">

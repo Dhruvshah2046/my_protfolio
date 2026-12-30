@@ -1,5 +1,0 @@
-warning: in the working copy of 'src/app/globals.css', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'src/components/os/arcade.css', LF will be replaced by CRLF the next time Git touches it
- src/app/globals.css          |   8 [32m+[m[31m-[m
- src/components/os/arcade.css | 194 [32m+++++++++++++++++++++++++++++++++++++++++++[m
- 2 files changed, 200 insertions(+), 2 deletions(-)
