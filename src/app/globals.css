@@ -468,3 +468,25 @@ input, select, textarea { min-width: 0; }
 
 /* App icons: one flat tile style everywhere */
 .portfolio-shortcuts.portfolio-shortcuts button > div { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(0,0,0,.25) !important; }
+
+/* Phone home screen: colourful app tiles in a 4-column grid */
+@media (max-width: 767px) {
+  .os-desktop-icons.portfolio-shortcuts.portfolio-shortcuts { gap: 16px 8px !important; left: 14px !important; right: 14px !important; }
+  .portfolio-shortcuts.portfolio-shortcuts button:nth-child(n) > div {
+    width: clamp(52px, 15vw, 62px) !important; height: clamp(52px, 15vw, 62px) !important;
+    color: #fff !important; border: 0 !important; border-radius: 17px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 16px rgba(0,0,0,.35) !important;
+    transition: transform .12s ease;
+  }
+  .portfolio-shortcuts button > div svg { width: 48%; height: 48%; stroke-width: 2; }
+  .portfolio-shortcuts button:active > div { transform: scale(.9); }
+  .portfolio-shortcuts.portfolio-shortcuts button:nth-child(1) > div { background: linear-gradient(145deg, #334155, #0f172a) !important; }
+  .portfolio-shortcuts.portfolio-shortcuts button:nth-child(2) > div { background: linear-gradient(145deg, #fbbf24, #ea580c) !important; }
+  .portfolio-shortcuts.portfolio-shortcuts button:nth-child(3) > div { background: linear-gradient(145deg, #38bdf8, #2563eb) !important; }
+  .portfolio-shortcuts.portfolio-shortcuts button:nth-child(4) > div { background: linear-gradient(145deg, #2dd4bf, #0f766e) !important; }
+  .portfolio-shortcuts.portfolio-shortcuts button:nth-child(5) > div { background: linear-gradient(145deg, #a78bfa, #6d28d9) !important; }
+  .portfolio-shortcuts.portfolio-shortcuts button:nth-child(6) > div { background: linear-gradient(145deg, #4ade80, #15803d) !important; }
+  .portfolio-shortcuts.portfolio-shortcuts button:nth-child(7) > div { background: linear-gradient(145deg, #fb7185, #be123c) !important; }
+  .portfolio-shortcuts.portfolio-shortcuts button:nth-child(8) > div { background: linear-gradient(145deg, #94a3b8, #475569) !important; }
+  .portfolio-shortcuts.portfolio-shortcuts button > span { font-size: 11px !important; font-weight: 600; }
+}
