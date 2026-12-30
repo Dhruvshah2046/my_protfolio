@@ -21,11 +21,11 @@ export const WALLPAPERS = [
 
 const SAVERS = [
   { id: "baseball", label: "Baseball" },
-  { id: "stars", label: "Starfield" },
-  { id: "code", label: "Code rain" },
-  { id: "logo", label: "Bouncing logo" },
-  { id: "waves", label: "Neon waves" },
-  { id: "fireworks", label: "Fireworks" },
+  { id: "cap", label: "Cap" },
+  { id: "phone", label: "Phone" },
+  { id: "headphones", label: "Headphones" },
+  { id: "controller", label: "Game controller" },
+  { id: "mug", label: "Coffee mug" },
 ];
 
 const heading = { fontSize: "11px", letterSpacing: "0.1em", textTransform: "uppercase", opacity: 0.75, margin: "0 0 8px" };
@@ -74,7 +74,7 @@ export default function OsSettingsApp({ settings, onChangeSettings, onPreviewScr
       </section>
 
       <section>
-        <h3 style={heading}>Screensavers (pick one or more)</h3>
+        <h3 style={heading}>Screensaver: pick what bounces</h3>
         <div style={row}>
           {SAVERS.map((item) => {
             const on = settings.screensavers.includes(item.id);
@@ -86,7 +86,7 @@ export default function OsSettingsApp({ settings, onChangeSettings, onPreviewScr
           })}
         </div>
         <p style={{ opacity: 0.65, margin: "8px 0 0" }}>
-          {settings.screensavers.length === 0 ? "Screensaver is off." : settings.screensavers.length > 1 ? "Selected ones change every 20 seconds." : ""}
+          {settings.screensavers.length === 0 ? "Screensaver is off." : settings.screensavers.length > 1 ? "All selected items bounce together." : ""}
         </p>
         {settings.screensavers.length > 0 && (
           <div style={{ ...row, alignItems: "center", marginTop: "10px" }}>

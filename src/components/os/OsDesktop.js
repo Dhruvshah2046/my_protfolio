@@ -69,6 +69,10 @@ export default function OsDesktop({ blogSection }) {
       const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
       const next = { ...DEFAULT_SETTINGS, ...stored };
       if (!Array.isArray(stored.screensavers) && stored.screensaver) next.screensavers = stored.screensaver === "off" ? [] : [stored.screensaver];
+      // Drop screensavers that no longer exist.
+      const valid = next.screensavers.filter((id) => ["baseball", "cap", "phone", "headphones", "controller", "mug"].includes(id));
+      if (next.screensavers.length && !valid.length) valid.push("baseball");
+      next.screensavers = valid;
       setSettings(next);
     } catch {}
     setSettingsLoaded(true);

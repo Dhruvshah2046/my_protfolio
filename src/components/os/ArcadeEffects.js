@@ -85,167 +85,118 @@ export function ScreenEffects({ idleEnabled, saverActive, saverTypes, delaySecon
       <div className="boot-progress"><i /></div>
       <small>Starting workspace</small>
     </div>}
-    {saverActive && <Saver types={saverTypes} sound={sound} onDismiss={onDismiss} />}
+    {saverActive && <ScreensaverVisual types={saverTypes} sound={sound} onDismiss={onDismiss} />}
   </>;
 }
 
-function Saver({ types, sound, onDismiss }) {
-  const [index, setIndex] = useState(0);
-  const list = types?.length ? types : ["baseball"];
-
-  useEffect(() => {
-    if (list.length < 2) return;
-    const timer = window.setInterval(() => setIndex((i) => i + 1), 20000);
-    return () => clearInterval(timer);
-  }, [list.length]);
-
-  const type = list[index % list.length];
-  return type === "baseball"
-    ? <ScreensaverVisual onDismiss={onDismiss} sound={sound} />
-    : <CanvasSaver key={type} type={type} onDismiss={onDismiss} />;
-}
-
-function CanvasSaver({ type, onDismiss }) {
-  const canvas = useRef(null);
-
-  useEffect(() => {
-    const el = canvas.current;
-    const ctx = el?.getContext("2d");
-    if (!el || !ctx) return;
-    const width = (el.width = window.innerWidth);
-    const height = (el.height = window.innerHeight);
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const stars = Array.from({ length: 220 }, () => ({ x: Math.random() - .5, y: Math.random() - .5, z: Math.random() }));
-    const drops = Array.from({ length: Math.ceil(width / 16) }, () => Math.random() * -40);
-    let sparks = [];
-    const logo = { x: 40, y: 80, vx: 2.2, vy: 1.8, hue: 170 };
-    let frame, last = 0;
-    ctx.fillStyle = "#05070d";
-    ctx.fillRect(0, 0, width, height);
-    const paint = (now) => {
-      if (!still) frame = requestAnimationFrame(paint);
-      if (now - last < 33) return;
-      last = now;
-      ctx.fillStyle = type === "logo" ? "#05070d" : "rgba(5,7,13,.18)";
-      ctx.fillRect(0, 0, width, height);
-      if (type === "stars") {
-        for (const star of stars) {
-          star.z -= .006;
-          if (star.z <= .02) star.z = 1;
-          const size = (1 - star.z) * 4 + .5;
-          ctx.fillStyle = `hsl(${190 + star.x * 120} 90% ${60 + (1 - star.z) * 35}%)`;
-          ctx.fillRect(width / 2 + (star.x / star.z) * width / 2, height / 2 + (star.y / star.z) * height / 2, size, size);
-        }
-      } else if (type === "code") {
-        ctx.font = "15px monospace";
-        ctx.fillStyle = "#4ee1d6";
-        drops.forEach((row, i) => {
-          ctx.fillText(String.fromCharCode(0x30a0 + Math.floor(Math.random() * 96)), i * 16, row * 16);
-          drops[i] = row * 16 > height && Math.random() > .97 ? 0 : row + 1;
-        });
-      } else if (type === "waves") {
-        for (let line = 0; line < 7; line++) {
-          ctx.strokeStyle = `hsl(${170 + line * 28} 90% 62%)`;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          for (let x = 0; x <= width; x += 12) {
-            const y = height / 2 + Math.sin(x / 140 + now / 900 + line * .6) * (40 + line * 16) * Math.sin(now / 2400 + line);
-            if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-          }
-          ctx.stroke();
-        }
-      } else if (type === "fireworks") {
-        if (Math.random() < .05 || (still && !sparks.length)) {
-          const x = Math.random() * width, y = height * (.15 + Math.random() * .5), hue = Math.random() * 360;
-          for (let i = 0; i < 70; i++) {
-            const angle = (i / 70) * Math.PI * 2, speed = 1 + Math.random() * 4;
-            sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, hue, life: 45 });
-          }
-        }
-        sparks = sparks.filter((spark) => spark.life-- > 0);
-        for (const spark of sparks) {
-          spark.x += spark.vx;
-          spark.y += spark.vy;
-          spark.vy += .05;
-          ctx.fillStyle = `hsl(${spark.hue} 95% 65%)`;
-          ctx.fillRect(spark.x, spark.y, 3, 3);
-        }
-      } else {
-        ctx.font = "bold 34px monospace";
-        const w = ctx.measureText("Dhruv\u2019s OS").width;
-        logo.x += logo.vx;
-        logo.y += logo.vy;
-        if (logo.x <= 0 || logo.x + w >= width) { logo.vx *= -1; logo.hue += 55; }
-        if (logo.y <= 34 || logo.y >= height) { logo.vy *= -1; logo.hue += 55; }
-        ctx.fillStyle = `hsl(${logo.hue} 80% 65%)`;
-        ctx.fillText("Dhruv\u2019s OS", logo.x, logo.y);
-      }
-    };
-    frame = requestAnimationFrame(paint);
-    return () => cancelAnimationFrame(frame);
-  }, [type]);
-
-  return (
-    <button autoFocus type="button" className="portfolio-saver" onClick={onDismiss} aria-label="Dismiss screensaver">
-      <canvas ref={canvas} style={{ display: "block", width: "100%", height: "100%" }} aria-hidden="true" />
-    </button>
-  );
-}
-
-export function ScreensaverVisual({ onDismiss, sound = true }) {
-  const stage = useRef(null);
-  const packet = useRef(null);
-  const face = useRef(null);
-
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0, last = 0, x = 36, y = 64, vx = 150, vy = 0;
-    const paint = (now) => {
-      const box = stage.current, sprite = packet.current;
-      if (!box || !sprite) return;
-      const maxX = Math.max(0, box.clientWidth - sprite.offsetWidth);
-      const maxY = Math.max(0, box.clientHeight - sprite.offsetHeight);
-      if (reduced.matches) {
-        sprite.style.transform = `translate(${maxX / 2}px, ${maxY / 2}px)`;
-        return;
-      }
-      const dt = last ? Math.min(.04, (now - last) / 1000) : 0;
-      last = now;
-      x += vx * dt;
-      vy += 650 * dt;
-      y += vy * dt;
-      let hit = false;
-      if (x <= 0 || x >= maxX) { x = Math.max(0, Math.min(maxX, x)); vx = x <= 0 ? Math.abs(vx) : -Math.abs(vx); hit = true; }
-      if (y <= 0 && vy < 0) { y = 0; vy = Math.abs(vy); hit = true; }
-      if (y >= maxY && vy > 0) {
-        y = maxY;
-        vy = -Math.sqrt(2 * 650 * Math.max(40, maxY * .72));
-        hit = true;
-      }
-      if (hit && maxX && maxY) {
-        if (sound) playSaverBounce();
-        face.current?.animate([{ transform: "scale(1)" }, { transform: "scale(.82, 1.12)" }, { transform: "scale(1)" }], { duration: 220 });
-      }
-      sprite.style.transform = `translate(${x}px, ${y}px)`;
-      frame = requestAnimationFrame(paint);
-    };
-    frame = requestAnimationFrame(paint);
-    return () => cancelAnimationFrame(frame);
-  }, [sound]);
-
-  return <button ref={stage} autoFocus type="button" className="portfolio-saver" onClick={onDismiss}
-    aria-label="Dismiss screensaver">
-    <div className="saver-grid" aria-hidden="true" />
-    <span ref={packet} className="saver-ball" aria-hidden="true"><span ref={face}>
-      <svg viewBox="0 0 40 40" shapeRendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+// Bouncing screensaver objects. Every selected one shares the same screen.
+const SPRITES = {
+  baseball: (
+    <svg viewBox="0 0 40 40" shapeRendering="crispEdges">
         <path fill="#958c71" d="M14 1h12v2h5v3h4v4h3v5h2v12h-2v5h-4v4h-5v3H13v-2H8v-3H4v-5H2V15h2v-5h4V6h5V3h1z" />
         <path fill="#e6d9b5" d="M14 2h12v2h5v3h4v4h3v15h-3v5h-4v4h-5v2H14v-2H9v-4H6v-5H4V15h2v-5h4V6h4z" />
         <path fill="#f7ebc9" d="M14 4h11v3h-8v3h-5v5H8v9H6V15h3v-5h5z" />
         <path fill="#a95040" d="M10 6h3v4h3v4h2v5h1v5h-2v5h-3v4h-3v3H9v-3h3v-4h3v-5h2v-5h-2v-5h-2v-4h-3zM29 4h3v4h-3v4h-3v5h-2v6h2v5h3v4h3v3h-3v-3h-3v-4h-3v-5h-1v-6h2v-5h3V8h2z" />
         <path fill="#c96b50" d="M9 9h5v2H9zm3 5h5v2h-5zm2 6h5v2h-5zm-1 6h5v2h-5zm-3 5h5v2h-5zm17-21h5v2h-5zm-3 5h5v2h-5zm-2 6h5v2h-5zm2 6h5v2h-5zm3 5h5v2h-5z" />
       </svg>
-    </span></span>
-  </button>;
+  ),
+  cap: (
+    <svg viewBox="0 0 40 40">
+      <path d="M5 27c0-11 6-18 14-18s14 7 14 18z" fill="#2563eb" />
+      <path d="M19 9c-5 3-7 10-7 18h14c0-8-2-15-7-18z" fill="#3b82f6" />
+      <path d="M22 25c8-1 15 1 17 5 0 2-2 2-4 2H22z" fill="#1e40af" />
+      <circle cx="19" cy="9" r="2.5" fill="#1e40af" />
+    </svg>
+  ),
+  phone: (
+    <svg viewBox="0 0 40 40">
+      <rect x="10" y="2" width="20" height="36" rx="5" fill="#111827" stroke="#cbd5e1" strokeWidth="1.5" />
+      <rect x="13" y="7" width="14" height="25" rx="2" fill="#38bdf8" />
+      <path d="M13 24l14-12v18a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2z" fill="#818cf8" />
+      <rect x="17" y="34" width="6" height="1.5" rx=".75" fill="#cbd5e1" />
+    </svg>
+  ),
+  headphones: (
+    <svg viewBox="0 0 40 40">
+      <path d="M7 24v-4a13 13 0 0 1 26 0v4" fill="none" stroke="#e2e8f0" strokeWidth="4" strokeLinecap="round" />
+      <rect x="3" y="21" width="10" height="16" rx="4" fill="#ef4444" />
+      <rect x="27" y="21" width="10" height="16" rx="4" fill="#ef4444" />
+      <path d="M13 24v10M27 24v10" stroke="#7f1d1d" strokeWidth="3" />
+    </svg>
+  ),
+  controller: (
+    <svg viewBox="0 0 40 40">
+      <path d="M11 11h18c6 0 9 9 9 17 0 7-6 7-10 1l-2-3H14l-2 3c-4 6-10 6-10-1 0-8 3-17 9-17z" fill="#8b5cf6" />
+      <path d="M11 15v8M7 19h8" stroke="#fff" strokeWidth="3" />
+      <circle cx="28" cy="17" r="2.2" fill="#fde047" />
+      <circle cx="31" cy="22" r="2.2" fill="#f472b6" />
+    </svg>
+  ),
+  mug: (
+    <svg viewBox="0 0 40 40">
+      <path d="M28 18h3a6 6 0 0 1 0 12h-3" fill="none" stroke="#f59e0b" strokeWidth="4" />
+      <path d="M7 13h23v19a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6z" fill="#f59e0b" />
+      <rect x="7" y="13" width="23" height="4" fill="#78350f" />
+      <path d="M14 9c-3-3 2-4 0-7M22 9c-3-3 2-4 0-7" fill="none" stroke="#e2e8f0" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  ),
+};
+
+export function ScreensaverVisual({ types, onDismiss, sound = true }) {
+  const stage = useRef(null);
+  const sprites = useRef([]);
+  const chosen = (types || []).filter((id) => SPRITES[id]);
+  const list = chosen.length ? chosen : ["baseball"];
+  const key = list.join();
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const count = key.split(",").length;
+    const balls = Array.from({ length: count }, (_, i) => ({
+      x: null, y: 40 + (i % 3) * 70, vx: (i % 2 ? -1 : 1) * (130 + i * 18), vy: 0, height: .78 - (i % 4) * .09,
+    }));
+    let frame = 0, last = 0;
+    const paint = (now) => {
+      const box = stage.current;
+      if (!box) return;
+      const dt = last ? Math.min(.04, (now - last) / 1000) : 0;
+      last = now;
+      balls.forEach((ball, i) => {
+        const sprite = sprites.current[i];
+        if (!sprite) return;
+        const maxX = Math.max(0, box.clientWidth - sprite.offsetWidth);
+        const maxY = Math.max(0, box.clientHeight - sprite.offsetHeight);
+        if (ball.x === null) ball.x = (maxX * (i + .5)) / count;
+        if (!reduced.matches) {
+          ball.x += ball.vx * dt;
+          ball.vy += 650 * dt;
+          ball.y += ball.vy * dt;
+          let hit = false;
+          if (ball.x <= 0 || ball.x >= maxX) { ball.vx = ball.x <= 0 ? Math.abs(ball.vx) : -Math.abs(ball.vx); ball.x = Math.max(0, Math.min(maxX, ball.x)); hit = true; }
+          if (ball.y >= maxY && ball.vy > 0) { ball.y = maxY; ball.vy = -Math.sqrt(1300 * Math.max(40, maxY * ball.height)); hit = true; }
+          if (hit) {
+            if (sound && i === 0) playSaverBounce();
+            sprite.firstChild?.animate([{ transform: "scale(1)" }, { transform: "scale(.82, 1.12)" }, { transform: "scale(1)" }], { duration: 220 });
+          }
+        }
+        sprite.style.transform = `translate(${ball.x}px, ${ball.y}px)`;
+      });
+      if (!reduced.matches) frame = requestAnimationFrame(paint);
+    };
+    frame = requestAnimationFrame(paint);
+    return () => cancelAnimationFrame(frame);
+  }, [key, sound]);
+
+  return (
+    <button ref={stage} autoFocus type="button" className="portfolio-saver" onClick={onDismiss} aria-label="Dismiss screensaver">
+      <div className="saver-grid" aria-hidden="true" />
+      {list.map((id, i) => (
+        <span key={id} ref={(node) => { sprites.current[i] = node; }} className="saver-ball" style={{ left: 0, top: 0 }} aria-hidden="true">
+          <span>{SPRITES[id]}</span>
+        </span>
+      ))}
+    </button>
+  );
 }
 
 export function TileArcade({ paused }) {
