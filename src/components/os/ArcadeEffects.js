@@ -6,7 +6,7 @@ import { unlockInterfaceAudio, playSaverBounce } from "./interfaceSound";
 import "./arcade.css";
 
 
-export function ScreenEffects({ idleEnabled, saverActive, saverType = "baseball", delaySeconds = 90, sound = true, onDismiss, onStart }) {
+export function ScreenEffects({ idleEnabled, saverActive, saverTypes, delaySeconds = 90, sound = true, onDismiss, onStart }) {
   const [loading, setLoading] = useState(false);
   const lastActivity = useRef(0);
 
@@ -85,10 +85,24 @@ export function ScreenEffects({ idleEnabled, saverActive, saverType = "baseball"
       <div className="boot-progress"><i /></div>
       <small>Starting workspace</small>
     </div>}
-    {saverActive && (saverType === "baseball"
-      ? <ScreensaverVisual onDismiss={onDismiss} sound={sound} />
-      : <CanvasSaver type={saverType} onDismiss={onDismiss} />)}
+    {saverActive && <Saver types={saverTypes} sound={sound} onDismiss={onDismiss} />}
   </>;
+}
+
+function Saver({ types, sound, onDismiss }) {
+  const [index, setIndex] = useState(0);
+  const list = types?.length ? types : ["baseball"];
+
+  useEffect(() => {
+    if (list.length < 2) return;
+    const timer = window.setInterval(() => setIndex((i) => i + 1), 20000);
+    return () => clearInterval(timer);
+  }, [list.length]);
+
+  const type = list[index % list.length];
+  return type === "baseball"
+    ? <ScreensaverVisual onDismiss={onDismiss} sound={sound} />
+    : <CanvasSaver key={type} type={type} onDismiss={onDismiss} />;
 }
 
 function CanvasSaver({ type, onDismiss }) {
@@ -103,6 +117,7 @@ function CanvasSaver({ type, onDismiss }) {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const stars = Array.from({ length: 220 }, () => ({ x: Math.random() - .5, y: Math.random() - .5, z: Math.random() }));
     const drops = Array.from({ length: Math.ceil(width / 16) }, () => Math.random() * -40);
+    let sparks = [];
     const logo = { x: 40, y: 80, vx: 2.2, vy: 1.8, hue: 170 };
     let frame, last = 0;
     ctx.fillStyle = "#05070d";
@@ -111,23 +126,50 @@ function CanvasSaver({ type, onDismiss }) {
       if (!still) frame = requestAnimationFrame(paint);
       if (now - last < 33) return;
       last = now;
-      ctx.fillStyle = type === "code" ? "rgba(5,7,13,.14)" : "#05070d";
+      ctx.fillStyle = type === "logo" ? "#05070d" : "rgba(5,7,13,.18)";
       ctx.fillRect(0, 0, width, height);
       if (type === "stars") {
         for (const star of stars) {
           star.z -= .006;
           if (star.z <= .02) star.z = 1;
-          const size = (1 - star.z) * 3 + .5;
-          ctx.fillStyle = "#fff8e7";
+          const size = (1 - star.z) * 4 + .5;
+          ctx.fillStyle = `hsl(${190 + star.x * 120} 90% ${60 + (1 - star.z) * 35}%)`;
           ctx.fillRect(width / 2 + (star.x / star.z) * width / 2, height / 2 + (star.y / star.z) * height / 2, size, size);
         }
       } else if (type === "code") {
         ctx.font = "15px monospace";
         ctx.fillStyle = "#4ee1d6";
         drops.forEach((row, i) => {
-          ctx.fillText("01<>{}[]/=+*"[Math.floor(Math.random() * 13)], i * 16, row * 16);
+          ctx.fillText(String.fromCharCode(0x30a0 + Math.floor(Math.random() * 96)), i * 16, row * 16);
           drops[i] = row * 16 > height && Math.random() > .97 ? 0 : row + 1;
         });
+      } else if (type === "waves") {
+        for (let line = 0; line < 7; line++) {
+          ctx.strokeStyle = `hsl(${170 + line * 28} 90% 62%)`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let x = 0; x <= width; x += 12) {
+            const y = height / 2 + Math.sin(x / 140 + now / 900 + line * .6) * (40 + line * 16) * Math.sin(now / 2400 + line);
+            if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+          }
+          ctx.stroke();
+        }
+      } else if (type === "fireworks") {
+        if (Math.random() < .05 || (still && !sparks.length)) {
+          const x = Math.random() * width, y = height * (.15 + Math.random() * .5), hue = Math.random() * 360;
+          for (let i = 0; i < 70; i++) {
+            const angle = (i / 70) * Math.PI * 2, speed = 1 + Math.random() * 4;
+            sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, hue, life: 45 });
+          }
+        }
+        sparks = sparks.filter((spark) => spark.life-- > 0);
+        for (const spark of sparks) {
+          spark.x += spark.vx;
+          spark.y += spark.vy;
+          spark.vy += .05;
+          ctx.fillStyle = `hsl(${spark.hue} 95% 65%)`;
+          ctx.fillRect(spark.x, spark.y, 3, 3);
+        }
       } else {
         ctx.font = "bold 34px monospace";
         const w = ctx.measureText("Dhruv\u2019s OS").width;
@@ -284,21 +326,57 @@ export function TileArcade({ paused }) {
     if (ctx) drawGame(ctx, game.current);
   }
 
-  function key(event, down) {
-    if (!game.current) return;
-    const k = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    if (["ArrowLeft", "ArrowRight", "a", "d"].includes(k)) {
-      event.preventDefault();
-      game.current.keys[k] = down;
-    }
-  }
-
   function pause() {
     if (!game.current) return;
     game.current.status = "paused";
     game.current.keys = {};
     setStatus("paused");
   }
+
+  const hold = (key, down) => { if (game.current) game.current.keys[key] = down; };
+  const toggle = () => (game.current?.status === "playing" || game.current?.status === "ready" ? pause() : launch());
+
+  function restart() {
+    game.current = createGame();
+    setStats({ score: 0, lives: 3 });
+    launch();
+  }
+
+  // Keys work whenever the arcade is the front window, even after clicking a button.
+  useEffect(() => {
+    if (paused) return;
+    const onKey = (event) => {
+      if (event.target.closest?.("input, textarea, select")) return;
+      const k = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const direction = k === "ArrowLeft" || k === "a" ? "ArrowLeft" : k === "ArrowRight" || k === "d" ? "ArrowRight" : null;
+      if (direction) {
+        event.preventDefault();
+        hold(direction, event.type === "keydown");
+      } else if (k === " " && event.type === "keydown" && !event.repeat && !event.target.closest?.("button")) {
+        event.preventDefault();
+        toggle();
+      }
+    };
+    const release = () => { if (game.current) game.current.keys = {}; };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    window.addEventListener("blur", release);
+    return () => {
+      release();
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+      window.removeEventListener("blur", release);
+    };
+  });
+
+  const holdButton = (direction, label, text) => (
+    <button type="button" aria-label={label}
+      onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); hold(direction, true); }}
+      onPointerUp={() => hold(direction, false)} onPointerCancel={() => hold(direction, false)}
+      onLostPointerCapture={() => hold(direction, false)} onContextMenu={(event) => event.preventDefault()}>
+      {text}
+    </button>
+  );
 
   return <div className="tile-arcade">
     <div className="arcade-heading"><div><small>PORTFOLIO ARCADE</small><h2>Brick Breaker</h2></div><span>ARCADE</span></div>
@@ -315,11 +393,12 @@ export function TileArcade({ paused }) {
         event.currentTarget.focus();
         event.currentTarget.setPointerCapture(event.pointerId);
       }}
-      onKeyDown={event => key(event, true)} onKeyUp={event => key(event, false)}
-      onBlur={() => { if (game.current) game.current.keys = {}; }} />
+      />
     <div className="arcade-actions">
-      {status === "playing" ? <button type="button" onClick={pause}>Pause</button> :
-        status !== "ready" && <button type="button" onClick={launch}>{status === "paused" ? "Resume" : "Play again"}</button>}
+      {holdButton("ArrowLeft", "Move left", "\u25C0")}
+      <button type="button" onClick={toggle}>{status === "playing" || status === "ready" ? "Pause" : status === "paused" ? "Resume" : "Play"}</button>
+      {holdButton("ArrowRight", "Move right", "\u25B6")}
+      <button type="button" onClick={restart}>Restart</button>
       <span role="status">{status === "won" ? "All bricks cleared!" : status === "lost" ? "Game over" : status === "paused" ? "Paused" : status === "ready" && stats.lives < 3 ? "Ready for the next ball" : ""}</span>
     </div>
   </div>;

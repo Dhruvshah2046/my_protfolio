@@ -16,7 +16,7 @@ import {
   Gamepad2,
   Settings,
 } from "lucide-react";
-import OsWindow from "./OsWindow"; import PixelIcon from "./PixelIcon";
+import OsWindow from "./OsWindow"
 import PixelWorldWallpaper from "./PixelWorldWallpaper";
 import { playInterfaceClick } from "./interfaceSound";
 import { TileArcade, ScreenEffects } from "./ArcadeEffects";
@@ -67,7 +67,9 @@ export default function OsDesktop({ blogSection }) {
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-      setSettings({ ...DEFAULT_SETTINGS, ...stored });
+      const next = { ...DEFAULT_SETTINGS, ...stored };
+      if (!Array.isArray(stored.screensavers) && stored.screensaver) next.screensavers = stored.screensaver === "off" ? [] : [stored.screensaver];
+      setSettings(next);
     } catch {}
     setSettingsLoaded(true);
   }, []);
@@ -226,9 +228,9 @@ export default function OsDesktop({ blogSection }) {
       id: "arcade",
       title: "Tile Arcade",
       subtitle: "Play",
-      width: "540px",
-      initialPos: { x: 260, y: 100 },
-      render: () => <TileArcade paused={saverActive || minimized.includes("arcade")} />,
+      width: "560px",
+      initialPos: { x: 260, y: 48 },
+      render: () => <TileArcade paused={saverActive || activeId !== "arcade"} />,
     },
     {
       id: "settings",
@@ -266,9 +268,9 @@ export default function OsDesktop({ blogSection }) {
       }}
     >
       <ScreenEffects
-        idleEnabled={settings.screensaver !== "off"}
+        idleEnabled={settings.screensavers.length > 0}
         saverActive={saverActive}
-        saverType={settings.screensaver === "off" ? "baseball" : settings.screensaver}
+        saverTypes={settings.screensavers}
         delaySeconds={settings.saverDelay}
         sound={settings.sound}
         onStart={startSaver}
@@ -344,6 +346,7 @@ export default function OsDesktop({ blogSection }) {
               { id: "stack", label: "Stack" },
               { id: "journal", label: "Journal" },
               { id: "mail", label: "Mail" },
+              { id: "settings", label: "Settings" },
             ].map((item) => (
               <button
                 key={item.id}
@@ -381,6 +384,7 @@ export default function OsDesktop({ blogSection }) {
             {isDark ? <Sun size={11} /> : <Moon size={11} />}
             {isDark ? "Paper" : "CRT"}
           </button>
+          <a href="/admin" style={{ color: ink, fontWeight: 600, textDecoration: "none" }}>Log in</a>
           <span style={{ opacity: 0.7 }}>{clock || "09:00"}</span>
         </div>
       </header>
@@ -443,7 +447,7 @@ export default function OsDesktop({ blogSection }) {
                     color: isOpen ? accent : ink,
                   }}
                 >
-                  <PixelIcon id={desktopIcons.find((d) => d.icon === Icon)?.id} fallback={<Icon size={20} strokeWidth={1.75} />} />
+                  <Icon size={20} strokeWidth={1.75} />
                 </div>
                 <span
                   style={{

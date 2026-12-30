@@ -5,7 +5,7 @@ import Link from "next/link";
 export const DEFAULT_SETTINGS = {
   theme: "light",
   wallpaper: "live",
-  screensaver: "baseball",
+  screensavers: ["baseball"],
   saverDelay: 90,
   sound: true,
 };
@@ -24,7 +24,8 @@ const SAVERS = [
   { id: "stars", label: "Starfield" },
   { id: "code", label: "Code rain" },
   { id: "logo", label: "Bouncing logo" },
-  { id: "off", label: "Off" },
+  { id: "waves", label: "Neon waves" },
+  { id: "fireworks", label: "Fireworks" },
 ];
 
 const heading = { fontSize: "11px", letterSpacing: "0.1em", textTransform: "uppercase", opacity: 0.75, margin: "0 0 8px" };
@@ -73,15 +74,21 @@ export default function OsSettingsApp({ settings, onChangeSettings, onPreviewScr
       </section>
 
       <section>
-        <h3 style={heading}>Screensaver</h3>
+        <h3 style={heading}>Screensavers (pick one or more)</h3>
         <div style={row}>
-          {SAVERS.map((item) => (
-            <Choice key={item.id} active={settings.screensaver === item.id} onClick={() => update({ screensaver: item.id })}>
-              {item.label}
-            </Choice>
-          ))}
+          {SAVERS.map((item) => {
+            const on = settings.screensavers.includes(item.id);
+            return (
+              <Choice key={item.id} active={on} onClick={() => update({ screensavers: on ? settings.screensavers.filter((id) => id !== item.id) : [...settings.screensavers, item.id] })}>
+                {on ? "\u2713 " : ""}{item.label}
+              </Choice>
+            );
+          })}
         </div>
-        {settings.screensaver !== "off" && (
+        <p style={{ opacity: 0.65, margin: "8px 0 0" }}>
+          {settings.screensavers.length === 0 ? "Screensaver is off." : settings.screensavers.length > 1 ? "Selected ones change every 20 seconds." : ""}
+        </p>
+        {settings.screensavers.length > 0 && (
           <div style={{ ...row, alignItems: "center", marginTop: "10px" }}>
             <label>
               Start after{" "}

@@ -41,8 +41,8 @@ export default function OsWindow({
   return (
     <motion.section
       id={`window-${id}`}
-      className="os-window"
-      drag={!isMobile && !isMaximized && id !== "arcade"}
+      className={`os-window ${isMaximized ? "is-max" : ""}`}
+      drag={!isMobile && !isMaximized}
       dragMomentum={false}
       dragElastic={0.04}
       dragConstraints={dragConstraintsRef}
