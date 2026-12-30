@@ -1,0 +1,151 @@
+[1mdiff --git "a/src\\components\\os\\OsTaskbar.js" "b/src\\components\\os\\OsTaskbar.js"[m
+[1mnew file mode 100644[m
+[1mindex 0000000..618ae26[m
+[1m--- /dev/null[m
+[1m+++ "b/src\\components\\os\\OsTaskbar.js"[m
+[36m@@ -0,0 +1,145 @@[m
+[32m+[m[32m'use client';[m
+[32m+[m
+[32m+[m[32mimport React, { useEffect, useMemo, useState } from 'react';[m
+[32m+[m[32mimport { AppIconBadge } from './OsTaskbarIcons';[m
+[32m+[m
+[32m+[m[32mexport default function OsTaskbar({[m
+[32m+[m[32m  apps = [],[m
+[32m+[m[32m  windows = [],[m
+[32m+[m[32m  activeWindowId = null,[m
+[32m+[m[32m  soundEnabled = true,[m
+[32m+[m[32m  onToggleSound,[m
+[32m+[m[32m  onLaunchApp,[m
+[32m+[m[32m  onSelectWindow,[m
+[32m+[m[32m  onShowDesktop,[m
+[32m+[m[32m}) {[m
+[32m+[m[32m  const [menuOpen, setMenuOpen] = useState(false);[m
+[32m+[m[32m  const [now, setNow] = useState(() => new Date());[m
+[32m+[m
+[32m+[m[32m  useEffect(() => {[m
+[32m+[m[32m    const id = setInterval(() => setNow(new Date()), 30000);[m
+[32m+[m[32m    return () => clearInterval(id);[m
+[32m+[m[32m  }, []);[m
+[32m+[m
+[32m+[m[32m  const windowByAppId = useMemo(() => {[m
+[32m+[m[32m    const map = new Map();[m
+[32m+[m[32m    for (const win of windows) {[m
+[32m+[m[32m      map.set(win.appId ?? win.id, win);[m
+[32m+[m[32m    }[m
+[32m+[m[32m    return map;[m
+[32m+[m[32m  }, [windows]);[m
+[32m+[m
+[32m+[m[32m  const timeLabel = now.toLocaleTimeString([], {[m
+[32m+[m[32m    hour: '2-digit',[m
+[32m+[m[32m    minute: '2-digit',[m
+[32m+[m[32m  });[m
+[32m+[m
+[32m+[m[32m  return ([m
+[32m+[m[32m    <div className="os-taskbar-wrap" role="region" aria-label="Desktop Taskbar">[m
+[32m+[m[32m      {menuOpen && ([m
+[32m+[m[32m        <div className="os-start-menu" role="menu">[m
+[32m+[m[32m          <div className="os-start-menu__header">Applications</div>[m
+[32m+[m[32m          <div className="os-start-menu__grid">[m
+[32m+[m[32m            {apps.map((app) => ([m
+[32m+[m[32m              <button[m
+[32m+[m[32m                key={app.id}[m
+[32m+[m[32m                type="button"[m
+[32m+[m[32m                className="os-start-item"[m
+[32m+[m[32m                onClick={() => {[m
+[32m+[m[32m                  setMenuOpen(false);[m
+[32m+[m[32m                  onLaunchApp?.(app.id);[m
+[32m+[m[32m                }}[m
+[32m+[m[32m              >[m
+[32m+[m[32m                <AppIconBadge[m
+[32m+[m[32m                  iconKey={app.iconKey}[m
+[32m+[m[32m                  accent={app.accent}[m
+[32m+[m[32m                  size={30}[m
+[32m+[m[32m                  running={windowByAppId.has(app.id)}[m
+[32m+[m[32m                />[m
+[32m+[m[32m                <span>{app.title}</span>[m
+[32m+[m[32m              </button>[m
+[32m+[m[32m            ))}[m
+[32m+[m[32m          </div>[m
+[32m+[m[32m        </div>[m
+[32m+[m[32m      )}[m
+[32m+[m
+[32m+[m[32m      <nav className="os-taskbar" aria-label="Taskbar">[m
+[32m+[m[32m        <button[m
+[32m+[m[32m          type="button"[m
+[32m+[m[32m          className={`os-start-btn ${menuOpen ? 'is-open' : ''}`}[m
+[32m+[m[32m          onClick={() => setMenuOpen((prev) => !prev)}[m
+[32m+[m[32m          aria-expanded={menuOpen}[m
+[32m+[m[32m          aria-label="Open applications menu"[m
+[32m+[m[32m        >[m
+[32m+[m[32m          <AppIconBadge iconKey="default" accent="#22d3ee" size={22} active={menuOpen} />[m
+[32m+[m[32m          <span className="os-start-btn__label">Start</span>[m
+[32m+[m[32m        </button>[m
+[32m+[m
+[32m+[m[32m        <div className="os-taskbar__items">[m
+[32m+[m[32m          {apps.map((app) => {[m
+[32m+[m[32m            const win = windowByAppId.get(app.id);[m
+[32m+[m[32m            const isOpen = Boolean(win);[m
+[32m+[m[32m            const isMinimized = Boolean(win?.isMinimized);[m
+[32m+[m[32m            const isFocused = isOpen && !isMinimized && win.id === activeWindowId;[m
+[32m+[m
+[32m+[m[32m            return ([m
+[32m+[m[32m              <button[m
+[32m+[m[32m                key={app.id}[m
+[32m+[m[32m                type="button"[m
+[32m+[m[32m                className={[[m
+[32m+[m[32m                  'os-task-btn',[m
+[32m+[m[32m                  isFocused ? 'is-focused' : '',[m
+[32m+[m[32m                  isOpen ? 'is-open' : '',[m
+[32m+[m[32m                  isMinimized ? 'is-minimized' : '',[m
+[32m+[m[32m                ][m
+[32m+[m[32m                  .filter(Boolean)[m
+[32m+[m[32m                  .join(' ')}[m
+[32m+[m[32m                title={app.title}[m
+[32m+[m[32m                onClick={() => {[m
+[32m+[m[32m                  setMenuOpen(false);[m
+[32m+[m[32m                  if (isOpen) {[m
+[32m+[m[32m                    onSelectWindow?.(win.id);[m
+[32m+[m[32m                  } else {[m
+[32m+[m[32m                    onLaunchApp?.(app.id);[m
+[32m+[m[32m                  }[m
+[32m+[m[32m                }}[m
+[32m+[m[32m              >[m
+[32m+[m[32m                <AppIconBadge[m
+[32m+[m[32m                  iconKey={app.iconKey}[m
+[32m+[m[32m                  accent={app.accent}[m
+[32m+[m[32m                  size={24}[m
+[32m+[m[32m                  active={isFocused}[m
+[32m+[m[32m                  running={isOpen}[m
+[32m+[m[32m                />[m
+[32m+[m[32m                <span className="os-task-btn__label">{app.title}</span>[m
+[32m+[m[32m                {isOpen && <span className="os-task-btn__dot" />}[m
+[32m+[m[32m              </button>[m
+[32m+[m[32m            );[m
+[32m+[m[32m          })}[m
+[32m+[m[32m        </div>[m
+[32m+[m
+[32m+[m[32m        <div className="os-tray">[m
+[32m+[m[32m          {onToggleSound && ([m
+[32m+[m[32m            <button[m
+[32m+[m[32m              type="button"[m
+[32m+[m[32m              className="os-tray-btn"[m
+[32m+[m[32m              onClick={onToggleSound}[m
+[32m+[m[32m              title={soundEnabled ? 'Mute interface sound' : 'Enable interface sound'}[m
+[32m+[m[32m              aria-pressed={soundEnabled}[m
+[32m+[m[32m            >[m
+[32m+[m[32m              {soundEnabled ? 'SFX On' : 'Muted'}[m
+[32m+[m[32m            </button>[m
+[32m+[m[32m          )}[m
+[32m+[m[32m          <button[m
+[32m+[m[32m            type="button"[m
+[32m+[m[32m            className="os-tray-btn os-tray-clock"[m
+[32m+[m[32m            onClick={onShowDesktop}[m
+[32m+[m[32m            title="Show Desktop"[m
+[32m+[m[32m          >[m
+[32m+[m[32m            {timeLabel}[m
+[32m+[m[32m          </button>[m
+[32m+[m[32m        </div>[m
+[32m+[m[32m      </nav>[m
+[32m+[m[32m    </div>[m
+[32m+[m[32m  );[m
+[32m+[m[32m}[m

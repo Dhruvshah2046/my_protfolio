@@ -163,3 +163,197 @@
 @media (prefers-reduced-motion: reduce) { .saver-ball svg { animation: none; } }
 .portfolio-saver { height: 100dvh; touch-action: manipulation; }
 .saver-caption { pointer-events: none; }
+:root {
+  --os-taskbar-h: 54px;
+}
+
+.os-desktop-workspace {
+  position: relative;
+  min-height: calc(100dvh - var(--os-taskbar-h));
+  padding-bottom: calc(var(--os-taskbar-h) + 12px);
+  user-select: none;
+}
+
+.os-app-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: #f8fafc;
+  background:
+    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--app-accent) 42%, transparent), transparent 65%),
+    linear-gradient(160deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+  border: 1px solid color-mix(in srgb, var(--app-accent) 45%, rgba(255, 255, 255, 0.14));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 16px rgba(2, 6, 23, 0.45);
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.os-app-icon svg {
+  width: 60%;
+  height: 60%;
+}
+
+.os-app-icon.is-active,
+.os-task-btn:hover .os-app-icon {
+  transform: translateY(-1px);
+  border-color: var(--app-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 1px color-mix(in srgb, var(--app-accent) 40%, transparent),
+    0 8px 20px rgba(2, 6, 23, 0.6);
+}
+
+.os-taskbar-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9990;
+  pointer-events: none;
+}
+
+.os-taskbar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--os-taskbar-h);
+  padding: 6px 10px;
+  background: rgba(9, 13, 24, 0.84);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.os-start-btn,
+.os-task-btn,
+.os-tray-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.os-start-btn:hover,
+.os-task-btn:hover,
+.os-tray-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+.os-task-btn.is-focused {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.os-task-btn.is-minimized {
+  opacity: 0.72;
+}
+
+.os-taskbar__items {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.os-task-btn {
+  position: relative;
+  max-width: 180px;
+}
+
+.os-task-btn__label,
+.os-start-btn__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.os-task-btn__dot {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 3px;
+  border-radius: 999px;
+  background: #38bdf8;
+}
+
+.os-tray {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.os-start-menu {
+  pointer-events: auto;
+  position: absolute;
+  left: 10px;
+  bottom: calc(var(--os-taskbar-h) + 8px);
+  width: min(320px, calc(100vw - 20px));
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(10, 15, 28, 0.95);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+}
+
+.os-start-menu__header {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-bottom: 10px;
+}
+
+.os-start-menu__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.os-start-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+  color: #f1f5f9;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.os-start-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+@media (max-width: 640px) {
+  .os-task-btn__label,
+  .os-start-btn__label {
+    display: none;
+  }
+
+  .os-task-btn,
+  .os-start-btn {
+    padding: 0 8px;
+  }
+}

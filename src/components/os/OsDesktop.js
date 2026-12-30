@@ -15,7 +15,7 @@ import {
   ArrowUpRight,
   Gamepad2,
 } from "lucide-react";
-import OsWindow from "./OsWindow";
+import OsWindow from "./OsWindow"; import PixelIcon from "./PixelIcon";
 import PixelWorldWallpaper from "./PixelWorldWallpaper";
 import { playInterfaceClick } from "./interfaceSound";
 import { TileArcade, ScreenEffects } from "./ArcadeEffects";
@@ -368,7 +368,7 @@ export default function OsDesktop({ blogSection }) {
                     color: isOpen ? accent : ink,
                   }}
                 >
-                  <Icon size={20} strokeWidth={1.75} />
+                  <PixelIcon id={desktopIcons.find((d) => d.icon === Icon)?.id} fallback={<Icon size={20} strokeWidth={1.75} />} />
                 </div>
                 <span
                   style={{
@@ -465,7 +465,7 @@ export default function OsDesktop({ blogSection }) {
                 cursor: "pointer",
               }}
             >
-              <Icon size={17} />
+              <PixelIcon id={desktopIcons.find((d) => d.icon === Icon)?.id} fallback={<Icon size={17} />} />
               {isOpen && !isMobile && (
                 <span
                   style={{

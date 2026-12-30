@@ -6,7 +6,7 @@ import { unlockInterfaceAudio, playSaverBounce } from "./interfaceSound";
 import "./arcade.css";
 
 const IDLE_MS = 90000;
-const MOBILE_IDLE_MS = 29000;
+const MOBILE_IDLE_MS = 90000;
 
 export function ScreenEffects({ idleEnabled, saverActive, onDismiss, onStart }) {
   const [loading, setLoading] = useState(false);
@@ -45,7 +45,7 @@ export function ScreenEffects({ idleEnabled, saverActive, onDismiss, onStart }) 
       }
     }, 1000);
     let blurTimer;
-    const blur = () => { blurTimer = window.setTimeout(onStart, 5000); };
+    const blur = () => { if (!window.matchMedia("(pointer: coarse)").matches) blurTimer = window.setTimeout(onStart, 5000); };
     const focus = () => {
       clearTimeout(blurTimer);
       activity();

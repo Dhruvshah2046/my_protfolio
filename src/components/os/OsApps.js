@@ -357,7 +357,7 @@ export function FinderProjectsApp({ isDark, onPreviewProject }) {
                 style={{
                   fontFamily: "'JetBrains Mono', monospace",
                   fontSize: "10px",
-                  opacity: active ? 0.85 : 0.45,
+                  opacity: active ? 0.85 : 0.45, flexShrink: 0, whiteSpace: "nowrap",
                 }}
               >
                 {p.num}
